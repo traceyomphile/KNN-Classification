@@ -3,8 +3,6 @@
  * @traceyomphile
  */
 
-import { API_URL } from '../config/env'
-
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let detail = res.statusText
@@ -23,7 +21,7 @@ export async function request<T>(
     endpoint: string,
     options?: RequestInit
 ): Promise<T> {
-    const response = await fetch(`${API_URL}${endpoint}`, options)
+    const response = await fetch(endpoint, options)
 
     return handle<T>(response)
 }

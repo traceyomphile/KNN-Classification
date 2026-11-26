@@ -23,6 +23,7 @@ import ResultsPanel from '../components/analysis/ResultsPanel'
 import { useWorkflow } from '../hooks/useWorkflow'
 import { useAnalysis } from '../hooks/useAnalysis'
 import { useLoadingProgress } from '../hooks/useLoadingProgress'
+import { useDatasets } from '../hooks/useDatasets'
 
 import { analysisService } from '../services/analysisService'
 import type { AnalysisSource } from '../services/analysisService'
@@ -32,6 +33,12 @@ import type { DatasetName, RunConfig } from '../types'
 export default function AnalysisPage() {
     const { stage, navigate, restart } = useWorkflow()
     const { result, error, execute, reset } = useAnalysis(analysisService)
+    const { 
+        datasets, 
+        isLoading: datasetsLoading, 
+        error: datasetsError, 
+        loadDatasets 
+    } = useDatasets()
     const progress = useLoadingProgress(stage === 'loading')
 
     const [showSplash, setShowSplash] = useState(true)
@@ -57,6 +64,7 @@ export default function AnalysisPage() {
         reset()
         setUploadedFile(null)
         navigate('select')
+        void loadDatasets()
     }
 
     function handleUploadedDataset(file: File) {
@@ -140,10 +148,27 @@ export default function AnalysisPage() {
                                     exit={{ opacity: 0 }} 
                                     className="w-full"
                                 >
-                                    <DatasetSelectPanel 
-                                        dataset={dataset} 
-                                        onSelect={handleDatasetSelect} 
-                                    />
+                                    {datasetsLoading ? (
+                                        <LoadingBar
+                                            progress={0}
+                                            label="Fetching datasets"
+                                            sublabel='Retrieving available datasets from the server'
+                                        />
+                                    ) : datasetsError ? (
+                                        <ErrorBlock
+                                            message={datasetsError}
+                                            onBack={() => navigate('source')}
+                                        />
+                                    ) : (
+                                        <DatasetSelectPanel
+                                            datasets={datasets} 
+                                            dataset={dataset} 
+                                            onSelect={handleDatasetSelect}
+                                            isLoading={datasetsLoading}
+                                            connectionError={datasetsError}
+                                            onRetry={loadDatasets}
+                                        />
+                                    )}
                                 </motion.div>
                             )}
 

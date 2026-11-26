@@ -1,5 +1,5 @@
 import { Radar } from 'lucide-react'
-import type { Stage } from '../types'
+import type { Stage } from '../../types'
 
 const STEPS: Stage[] = ['source', 'select', 'loading', 'configure', 'search', 'fit', 'results']
 

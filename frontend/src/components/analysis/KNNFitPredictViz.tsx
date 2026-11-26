@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Info, ArrowLeft, ArrowRight } from 'lucide-react'
-import type { DatasetSummary, OptimalModel } from '../types'
+import type { DatasetSummary, OptimalModel } from '../../types'
 
 const PALETTE = ['#5EEAD4', '#FF6B4A', '#F2C078', '#9B8CFF', '#7ED957', '#4AB8FF']
 const W = 640

@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { KResultPoint, OptimalModel } from '../types'
+import type { KResultPoint, OptimalModel } from '../../types'
 
 interface KSearchVizProps {
   kResults: KResultPoint[]

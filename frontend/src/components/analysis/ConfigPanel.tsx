@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Sparkles, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
-import type { RunConfig } from '../types'
+import type { RunConfig } from '../../types'
 
 interface DisplayDatasetInfo {
   display_name: string

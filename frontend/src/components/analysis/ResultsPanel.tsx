@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { RotateCcw, Award, ArrowLeft } from 'lucide-react'
 import ConfusionMatrix from './ConfusionMatrix'
-import type { AnalysisResponse, ClassificationReportRow } from '../types'
+import type { AnalysisResponse, ClassificationReportRow } from '../../types'
 
 interface ResultsPanelProps {
   result: AnalysisResponse
