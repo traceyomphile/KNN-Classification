@@ -19,7 +19,7 @@ install-frontend:
 
 # Run backend only, http://localhost:8000
 backend:
-	$(VENV)/bin/uvicorn app.src.Main:app --host 0.0.0.0 --port 8000 --app-dir $(BACKEND_DIR) --reload
+	$(VENV)/bin/uvicorn app.src.Main:app --reload --host 0.0.0.0 --port 8000 --app-dir $(BACKEND_DIR) 
 
 # Run frontend only, http://localhost:5173
 frontend:

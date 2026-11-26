@@ -1,5 +1,4 @@
-import type { DatasetName, DatasetSummary } from './dataset'
-import type { KNNVisualisation } from './visualisation'
+import type { DatasetName, DatasetSummary, KNNVisualisation } from '../types'
 
 export interface SplitInfo {
   train_ratio: number
@@ -31,15 +30,6 @@ export type ClassificationReport = Record<
   string,
   ClassificationReportRow | number
 >
-
-export interface ProjectionInfo {
-  method: 'PCA'
-  components: 2
-  explained_variance_ratio: number[]
-  explained_variance_total: number
-  coordinate_range: [number, number]
-  note: string
-}
 
 export interface RunConfig {
   train_ratio: number

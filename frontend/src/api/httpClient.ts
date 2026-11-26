@@ -1,3 +1,8 @@
+/**
+ * Responsible for making HTTP requests, parsing responses and handling HTTP errors.
+ * @traceyomphile
+ */
+
 import { API_URL } from '../config/env'
 
 async function handle<T>(res: Response): Promise<T> {

@@ -1,4 +1,12 @@
-import type { ProjectionInfo } from './analysis'
+
+export interface ProjectionInfo {
+  method: 'PCA'
+  components: 2
+  explained_variance_ratio: number[]
+  explained_variance_total: number
+  coordinate_range: [number, number]
+  note: string
+}
 
 export interface VisualisationTrainingPoint {
   id: number

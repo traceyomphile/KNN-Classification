@@ -1,3 +1,8 @@
+/**
+ * Responsible for communicagting with analysis endpoints.
+ * @traceyomphile
+ */
+
 import { request } from './httpClient'
 import type { RunConfig, AnalysisConfig, AnalysisResponse } from '../types/analysis'
 

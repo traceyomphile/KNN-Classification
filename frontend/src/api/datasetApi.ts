@@ -1,3 +1,8 @@
+/**
+ * Responsible for dataset-related endpoints.
+ * @traceyomphile
+ */
+
 import { request } from './httpClient'
 import type { DatasetsResponse } from '../types/dataset'
 
