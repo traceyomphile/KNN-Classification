@@ -15,21 +15,21 @@ install-backend:
 	$(PIP) install -r $(BACKEND_DIR)/requirements.txt
 
 install-frontend:
-	cd $(FRONTEND_DIR) && npm install
+	cd $(FRONTEND_DIR) && npm ci
 
 # Run backend only, http://localhost:8000
 backend:
-	$(VENV)/bin/uvicorn Main:app --reload --port 8000 --app-dir $(BACKEND_DIR)
+	$(VENV)/bin/uvicorn app.src.Main:app --host 0.0.0.0 --port 8000 --app-dir $(BACKEND_DIR) --reload
 
 # Run frontend only, http://localhost:5173
 frontend:
-	cd $(FRONTEND_DIR) && npm run dev
+	cd $(FRONTEND_DIR) && npm run dev -- --host 0.0.0.0 --port 5173
 
 # Run both at once. Ctrl+C stops both.
 dev:
 	@trap 'kill 0' EXIT INT TERM; \
-	$(VENV)/bin/uvicorn Main:app --reload --port 8000 --app-dir $(BACKEND_DIR) & \
-	cd $(FRONTEND_DIR) && npm run dev & \
+	$(VENV)/bin/uvicorn app.src.Main:app --reload --host 0.0.0.0 --port 8000 --app-dir $(BACKEND_DIR) & \
+	cd $(FRONTEND_DIR) && npm run dev -- --host 0.0.0.0 --port 5173 & \
 	wait
 
 clean:

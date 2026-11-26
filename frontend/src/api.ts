@@ -1,6 +1,7 @@
 import type { AnalysisConfig, AnalysisResponse, DatasetsResponse, RunConfig } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+console.log('Backend URL:', BASE_URL)
 
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
