@@ -10,13 +10,14 @@ import {
     Tags,
     Target
 } from 'lucide-react'
+
 import type {
     DatasetSummary,
     AnalysisResponse
 } from '../../types'
 
 interface Props {
-    dataset?: DatasetSummary
+    dataset?: Pick<DatasetSummary, 'samples' | 'features' | 'classes'>
     result: AnalysisResponse | null
 }
 

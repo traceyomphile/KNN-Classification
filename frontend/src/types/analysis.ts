@@ -41,7 +41,7 @@ export interface AnalysisConfig extends RunConfig {
 }
 
 export interface AnalysisResponse {
-  dataset: DatasetSummary
+  dataset: Omit<DatasetSummary, 'name'> & { name: DatasetName | 'uploaded'}
   split: SplitInfo
   optimal_model: OptimalModel
   k_results: KResultPoint[]

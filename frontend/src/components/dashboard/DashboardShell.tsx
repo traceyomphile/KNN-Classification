@@ -13,33 +13,41 @@ import {
     Database,
     Home,
     Layers,
-    Upload,
-    Settings,
     Menu,
-    X
+    X,
+    TrendingUp
 } from 'lucide-react'
+
+export type DashboardView = 'dashboard' | 'datasets' | 'analysis'  | 'results'
 
 const links = [
     { id: 'dashboard', label: 'Dashboard', Icon: Home },
     { id: 'datasets', label: 'Datasets', Icon: Database },
-    { id: 'analysis', label: 'Analysis', Icon: Settings },
-    { id: 'upload', label: 'Upload dataset', Icon: Upload },
+    { id: 'analysis', label: 'Analysis', Icon: TrendingUp },
     { id: 'results', label: 'Results', Icon: BarChart3 },
-]
+] as const
 
 interface Props {
     children: ReactNode
     connected: boolean
     loading: boolean
+    view: DashboardView
+    onNavigate: (view: DashboardView) => void
 }
 
 export default function DashboardShell({
     children,
     connected,
-    loading
+    loading,
+    view,
+    onNavigate
 }: Props) {
-    const [active, setActive] = useState('dashboard')
     const [menu, setMenu] = useState(false)
+
+    function navigate(next: DashboardView) {
+        onNavigate(next)
+        setMenu(false)
+    }
 
     return (
         <div className="dashboard-shell">
@@ -54,14 +62,14 @@ export default function DashboardShell({
                     {menu ? <X /> : <Menu />}
                 </button>
 
-                <a
+                <button
+                    type="button"
                     className='dashboard-brand'
-                    href='#dashboard'
-                    onClick={() => setActive('dashboard')}
+                    onClick={() => navigate('dashboard')}
                 >
                     <Layers size={28} />
                     <span>KNN CLASSIFICATION</span>
-                </a>
+                </button>
 
                 <div className='connection'>
                     <span
@@ -87,22 +95,26 @@ export default function DashboardShell({
                 <nav aria-label='Dashboard navigation'>
 
                     {links.map(({ id, label, Icon }) => (
-                        <a
+                        <button
+                            type="button"
                             key={id}
-                            href={`#${id}`}
                             className={
-                                active === id
-                                    ? 'nav-link active'
-                                    : 'nav-link'
+                                `nav-link ${view === id
+                                    ? 'active'
+                                    : ''
+                                }`
+                            }
+                            aria-current={view === id
+                                ? 'page'
+                                : undefined
                             }
                             onClick={() => {
-                                setActive(id)
-                                setMenu(false)
+                                navigate(id)
                             }}
                         >
                             <Icon size={19} />
                             {label}
-                        </a>
+                        </button>
                     ))}
 
                 </nav>

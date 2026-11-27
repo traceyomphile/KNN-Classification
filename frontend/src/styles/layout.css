@@ -305,3 +305,60 @@
   color: var(--muted);
   margin: 0;
 }
+
+/* Sidebar switches views instead of scrolling to anchors. */
+.dashboard-brand, .nav-link {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.dashboard-brand {
+  padding: 0;
+}
+
+.nav-link {
+  width: 100%;
+}
+
+.nav-link svg {
+  flex-shrink: 0;
+}
+
+.standalone-view > h1 {
+  margin: 4px 0 20px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 760;
+  letter-spacing: -.04em;
+}
+
+.configuration-view .config-card {
+  max-width: 760px;
+}
+
+.configuration-view .run-status, .configuration-view .dashboard-error {
+  max-width: 760px;
+}
+
+.selected-dataset-name {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #f8faff;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.analysis-view .accuracy-chart {
+  height: clamp(320px, 58vh, 650px);
+  flex: none;
+}
+
+.axis-note {
+  margin: 10px 0 0;
+}
+
+.results-view .results-heading {
+  margin-top: 0;
+}

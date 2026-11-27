@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Activity } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Activity, Database, Pencil, Target } from 'lucide-react'
 
 import DashboardShell from '../components/dashboard/DashboardShell'
+import type { DashboardView } from '../components/dashboard/DashboardShell'
+import DashboardHero from '../components/dashboard/DashboardHero'
 import SummaryCards from '../components/dashboard/SummaryCards'
 import ModelConfiguration from '../components/dashboard/ModelConfiguration'
 import AccuracyChart from '../components/dashboard/AccuracyChart'
-import ClassificationMetrics from '../components/dashboard/ClassificationMetrics'
-import NeighbourPlot from '../components/dashboard/NeighbourPlot'
+import AnalysisResults from '../components/dashboard/AnalysisResults'
+import DatasetCatalogue from '../components/dashboard/DatasetCatalogue'
 
 import { useAnalysis } from '../hooks/useAnalysis'
 import { useDatasets } from '../hooks/useDatasets'
@@ -31,28 +33,75 @@ export default function AnalysisPage() {
     loadDatasets
   } = useDatasets()
 
-  const [dataset, setDataset] =
-    useState<DatasetName>('iris')
-
-  const [file, setFile] =
-    useState<File | null>(null)
-
+  const [view, setView] = useState<DashboardView>('dashboard')
+  const [dataset, setDataset] = useState<DatasetName>('iris')
+  const [file, setFile] = useState<File | null>(null)
+  const [uploads, setUploads] = useState<File[]>([])
   const [config, setConfig] = useState<RunConfig>({
     train_ratio: 0.8,
     max_k: 25
   })
+  const pendingRun = useRef<{ previous: typeof result} | null>(null)
+
+  useEffect(() => { void loadDatasets() }, [loadDatasets])
 
   useEffect(() => {
-    void loadDatasets()
-  }, [loadDatasets])
+    if (!pendingRun.current || isLoading) return
+    if (error) {
+      pendingRun.current = null
+      return 
+    }
 
-  const info = result?.dataset ?? (
-    file
-      ? undefined
-      : datasets.find(d => d.name === dataset)
-  )
+    if (result && result !== pendingRun.current.previous) {
+      pendingRun.current = null
+      setView('results')
+      window.scrollTo(0, 0)
+    }
+  }, [result, isLoading, error])
+
+  function navigate(next: DashboardView) {
+    setView(next)
+    window.scrollTo(0, 0)
+  }
+
+  function selectDataset(name: DatasetName) {
+    if (isLoading || (!file && name === dataset)) return
+    pendingRun.current = null
+    reset()
+    setDataset(name)
+    setFile(null)
+  }
+
+  function selectFile(next: File | null) {
+    if (isLoading || next === file) return
+
+    if (next) {
+      setUploads(old =>
+        old.includes(next)
+          ? old
+          : [...old, next]
+      )
+    }
+    
+    pendingRun.current = null
+    reset()
+    setFile(next)
+  }
+
+  function removeFile(target: File) {
+    if (isLoading) return
+
+    setUploads(old => old.filter(item => item !== target))
+    if (file === target) {
+      pendingRun.current = null 
+      reset();
+      setFile(null);
+    }
+  }
 
   function run() {
+    if (isLoading) return
+    pendingRun.current = { previous: result}
     void execute(
       file
         ? { kind: 'uploaded', file }
@@ -61,161 +110,186 @@ export default function AnalysisPage() {
     )
   }
 
+  const info = result?.dataset ?? (
+    file
+      ? undefined
+      : datasets.find(d => d.name === dataset)
+  )
+
+  const configuration = (
+    <ModelConfiguration
+      datasets={datasets}
+      uploads={uploads}
+      dataset={dataset}
+      file={file}
+      config={config}
+      loading={isLoading}
+      fetching={fetching}
+      error={datasetError}
+      onRetry={() => void loadDatasets()}
+      onDataset={selectDataset}
+      onFile={selectFile}
+      onConfig={next => { 
+        if (isLoading) return
+        pendingRun.current = null
+        reset(); 
+        setConfig(next) 
+      }}
+      onRun={run}
+    />
+  )
+
+  const chart = (
+    <AccuracyChart
+      result={result}
+      loading={isLoading}
+    />
+  )
+
+  const results = (
+    <AnalysisResults
+      result={result}
+    />
+  )
+
+  const status = <>
+    {error && 
+      <div className='dashboard-error' role='alert'>
+        Analysis failed: {error}
+      </div>
+    }
+
+    {isLoading && 
+      <div className='run-status' role='status'>
+        <Activity size={18} />
+        Analysis in progress.
+        Results will appear when the server response.
+      </div>
+    }
+  </>
+
   return (
     <DashboardShell
+      view={view}
+      onNavigate={navigate}
       connected={datasets.length > 0 && !datasetError}
       loading={fetching}
     >
 
       {/* Dashboard banner */}
+      {view === 'dashboard' && <>
+        <DashboardHero />
 
-      <section
-        className="dashboard-hero"
-        id="dashboard"
-      >
-        <div>
-          <h1>Model Analysis Dashboard</h1>
-
-          <p>
-            Train, evaluate and visualise KNN
-            classification results on your dataset.
-          </p>
-        </div>
-
-        <div className="hero-art" aria-hidden="true">
-
-          <svg viewBox="0 0 240 110">
-
-            <g
-              fill="none"
-              stroke="#93a7eb"
-              strokeDasharray="4 4"
-            >
-              <path d="M120 55 49 26M120 55 75 86M120 55 170 14M120 55 194 82" />
-              <circle cx="120" cy="55" r="25" />
-              <circle cx="120" cy="55" r="38" />
-            </g>
-
-            <g fill="#4b55d9">
-              <circle cx="120" cy="55" r="8" />
-              <circle cx="49" cy="26" r="6" />
-              <circle cx="170" cy="14" r="6" />
-            </g>
-
-            <g fill="#009b87">
-              <circle cx="75" cy="86" r="6" />
-              <circle cx="194" cy="82" r="6" />
-            </g>
-
-          </svg>
-
-          <b>KNN</b>
-
-        </div>
-
-      </section>
-
-      {/* Statistics */}
-
-      <SummaryCards
-        dataset={info}
-        result={result}
-      />
-
-      {/* Error and loading states */}
-
-      {error && (
-        <div className="dashboard-error" role="alert">
-          Analysis failed: {error}
-        </div>
-      )}
-
-      {isLoading && (
-        <div className="run-status" role="status">
-          <Activity size={18} />
-
-          Analysis in progress. Results will appear
-          when the server responds.
-        </div>
-      )}
-
-      {/* Configuration and accuracy */}
-
-      <div className="dashboard-middle">
-
-        <ModelConfiguration
-          datasets={datasets}
-          dataset={dataset}
-          file={file}
-          config={config}
-          loading={isLoading}
-          fetching={fetching}
-          error={datasetError}
-
-          onRetry={() => void loadDatasets()}
-
-          onDataset={name => {
-            reset()
-            setDataset(name)
-            setFile(null)
-          }}
-
-          onFile={next => {
-            reset()
-            setFile(next)
-          }}
-
-          onConfig={next => {
-            reset()
-            setConfig(next)
-          }}
-
-          onRun={run}
-        />
-
-        <AccuracyChart
+        <SummaryCards 
+          dataset={info}
           result={result}
-          loading={isLoading}
         />
-
-      </div>
-
-      {/* Results */}
-
-      <div id="results" className="dashboard-results">
-
-        <div className="results-heading">
-
-          <h2>Analysis results</h2>
-
-          {result && (
-            <p>
-              {result.split.training_samples} training
-              {' · '}
-              {result.split.test_samples} testing samples
-            </p>
-          )}
-
+        {status}
+        <div className='dashboard-middle'>
+          {configuration}{chart}
         </div>
+      </>}
+      
+      {view === 'datasets' && 
+        <div className='standalone-view'>
+          <h1>Datasets</h1>
 
-        <div className="dashboard-bottom">
-
-          <ClassificationMetrics result={result} />
-
-          <NeighbourPlot
-            key={
-              result
-                ? `${result.dataset.display_name}-${result.optimal_model.k}`
-                : 'empty'
-            }
-            visualisation={result?.visualisation}
-            classes={result?.dataset.classes ?? []}
+          <DatasetCatalogue
+            datasets={datasets}
+            uploads={uploads}
+            dataset={dataset}
+            file={file}
+            loading={isLoading}
+            fetching={fetching}
+            error={datasetError}
+            onRetry={() => void loadDatasets()}
+            onDataset={selectDataset}
+            onFile={selectFile}
+            onRemove={removeFile}
           />
-
         </div>
+      }
 
-      </div>
+      {view === 'analysis' && 
+        <div className='standalone-view analysis-view'>
+          <h1>Analysis</h1>
+          
+          {error && 
+            <div className='dashboard-error' role='alert'>
+              Analysis failed: {error}
+            </div>
+          }
+          {chart}
+        </div>
+      }
 
+      {view === 'results' && 
+        <div className='standalone-view results-view'>
+          <h1>Results</h1>
+          {status}
+          
+          {result && 
+            <div 
+              className='dashboard-stats results-summary'
+              style={{ 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' 
+              }}
+            >
+              <div
+                className='dashboard-card stat-card'
+                style={{ flexWrap: 'wrap'}}
+              >
+                <div className='stat-icon'>
+                  <Database size={25} />
+                </div>
+
+                <div style={{
+                  flex: '1 1 120px',
+                  minWidth: 0,
+                  overflowWrap: 'anywhere'
+                }}
+                >
+                  <span>Analysed dataset</span>
+                  <strong>{result.dataset.display_name}</strong>
+                  <small>Dataset used for this analysis</small>
+                </div>
+
+                <button
+                  type='button'
+                  onClick={() => navigate('dashboard')}
+                  aria-label="Edit analysed dataset"
+                  style={{
+                    display: 'inline-fex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '8px 12px',
+                    border: '1px solid currentColor',
+                    borderRadius: 8,
+                    background: 'transparent',
+                    color: 'inherit',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Pencil size={15} /> Edit
+                </button>
+              </div>
+
+              <div className='dashboard-card stat-card'>
+                <div className='stat-icon'>
+                  <Target size={25} />
+                </div>
+
+                <div>
+                  <span>Optimal K</span>
+                  <strong>{result.optimal_model.k}</strong>
+                  <small>Test accuracy: {(result.optimal_model.test_accuracy * 100).toFixed(2)}%</small>
+                </div>
+              </div>
+            </div>  
+          }
+          {results}
+        </div>
+      }
     </DashboardShell>
   )
 }

@@ -27,7 +27,7 @@ backend:
 
 # Run frontend only, http://localhost:5173
 frontend:
-	cd $(FRONTEND_DIR) && npm run dev -- --host 0.0.0.0 --port $(FRONTEND_PORT) --strictPort
+	cd $(FRONTEND_DIR) && npm run dev -- --host 0.0.0.0 --port $(FRONTEND_PORT)
 
 # Run both at once. Ctrl+C stops both.
 dev:
