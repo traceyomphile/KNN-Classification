@@ -1,0 +1,207 @@
+/*
+ * Responsible for statistics cards, model configuration panels,
+ * training/testing split visualisation and range sidebars.
+ */
+
+
+/* Statistics cards */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 16px;
+  margin: 17px 0;
+}
+
+.stat-card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #e9edff;
+  color: var(--primary);
+}
+
+.stat-card:last-child .stat-icon {
+  background: #dff6f2;
+  color: var(--success);
+}
+
+.stat-card span,
+.stat-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  display: block;
+
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 780;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+
+.stat-card small {
+  font-size: 11px;
+}
+
+/* Configuration form */
+
+.config-card form {
+  display: grid;
+  gap: 13px;
+}
+
+.config-section {
+  display: grid;
+  gap: 6px;
+}
+
+.config-card label,
+.plot-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  font-weight: 650;
+  font-size: 13px;
+
+  margin-bottom: 4px;
+}
+
+.config-card input,
+.config-card select,
+.plot-controls select {
+  width: 100%;
+  min-width: 0;
+
+  background: #fff;
+  border: 1px solid #d6deeb;
+  border-radius: 8px;
+
+  padding: 9px 10px;
+
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.config-card input[type="file"] {
+  font-size: 12px;
+}
+
+.config-card input::file-selector-button {
+  background: #e9edff;
+  border: 0;
+  border-radius: 5px;
+
+  color: var(--primary);
+  padding: 5px 7px;
+  margin-right: 7px;
+  cursor: pointer;
+}
+
+.config-section small,
+.config-hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.config-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Selected upload */
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+
+  font-size: 12px;
+  color: var(--success);
+
+  overflow-wrap: anywhere;
+}
+
+.selected-file button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 3px;
+}
+
+/* Run button */
+
+.run-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 12px;
+
+  background: var(--primary);
+  border: 0;
+  border-radius: 9px;
+
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.run-button:hover:not(:disabled) {
+  background: #3943bf;
+}
+
+/* Error messages */
+
+.dashboard-error {
+  background: #fff0ef;
+  border: 1px solid #f2c7c2;
+  border-radius: 8px;
+
+  padding: 12px;
+  margin-bottom: 10px;
+
+  color: #a12c25;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-error button {
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+/* Loading status */
+
+.run-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: #e8edff;
+  padding: 12px;
+  border-radius: 8px;
+
+  margin-bottom: 12px;
+  font-size: 13px;
+}

@@ -1,0 +1,227 @@
+/**
+ * Responsible for the analytical dashboard styling.
+ */
+
+
+/* Accuracy chart */
+
+.accuracy-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-caption,
+.table-caption {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.accuracy-chart {
+  flex: 1;
+  min-height: 260px;
+  height: 300px;
+  width: 100%;
+  font-size: 12px;
+}
+
+/* Empty results */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+  min-height: 160px;
+  flex: 1;
+
+  background: #f8faff;
+  border: 1px dashed #dce3f0;
+  border-radius: 9px;
+
+  padding: 22px;
+  text-align: center;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty-state svg {
+  color: #8492d3;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 270px;
+}
+
+/* Tables */
+
+.table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  max-height: 460px;
+}
+
+.matrix-table,
+.report-table {
+  border-collapse: separate;
+  border-spacing: 3px;
+
+  width: 100%;
+  font-size: 12px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-table th,
+.report-table th {
+  font-weight: 600;
+  color: #50617c;
+}
+
+/* Confusion matrix */
+
+.matrix-table td {
+  min-width: 37px;
+  height: 39px;
+  text-align: center;
+
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.matrix-table th {
+  padding: 4px;
+  font-size: 10px;
+}
+
+/* Classification report */
+
+.report-table {
+  border-spacing: 0;
+  text-align: right;
+}
+
+.report-table th,
+.report-table td {
+  padding: 9px 6px;
+  border-bottom: 1px solid #e7ebf4;
+}
+
+.report-table thead {
+  background: #eef1fa;
+}
+
+.report-table th:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.report-table thead th {
+  font-size: 10px;
+}
+
+.report-accuracy {
+  background: #dff6ef;
+  color: #086e60;
+  font-weight: 700;
+}
+
+/* KNN visualisation */
+
+.plot-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.plot-controls label {
+  white-space: nowrap;
+  margin: 0;
+}
+
+.neighbour-plot {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 4px;
+}
+
+.neighbour-plot text {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.plot-grid {
+  stroke: #e4e9f3;
+  stroke-width: 1;
+}
+
+.neighbour-line {
+  stroke: #8492b5;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Class legend */
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+
+  font-size: 11px;
+  color: var(--muted);
+
+  margin-bottom: 10px;
+}
+
+.plot-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.plot-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Prediction details */
+
+.query-result {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 8px;
+
+  padding: 10px;
+  margin: 9px 0;
+
+  overflow-wrap: anywhere;
+}
+
+.query-result span {
+  color: var(--muted);
+}
+
+.query-result summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.query-result ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
+
+  max-height: 180px;
+  overflow: auto;
+}

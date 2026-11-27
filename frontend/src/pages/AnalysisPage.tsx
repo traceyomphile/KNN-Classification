@@ -1,292 +1,221 @@
-/**
- * Responsible for connecting components, hooks and services together.
- * @traceyomphile
- */
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { Activity } from 'lucide-react'
 
-import SplashScreen from '../components/layout/SplashScreen'
-import StepHeader from '../components/layout/StepHeader'
+import DashboardShell from '../components/dashboard/DashboardShell'
+import SummaryCards from '../components/dashboard/SummaryCards'
+import ModelConfiguration from '../components/dashboard/ModelConfiguration'
+import AccuracyChart from '../components/dashboard/AccuracyChart'
+import ClassificationMetrics from '../components/dashboard/ClassificationMetrics'
+import NeighbourPlot from '../components/dashboard/NeighbourPlot'
 
-import LoadingBar from '../components/common/LoadingBar'
-import BackButton from '../components/common/BackButton'
-import ErrorBlock from '../components/common/ErrorBlock'
-
-import DataSourcePanel from '../components/dataset/DataSourcePanel'
-import DatasetSelectPanel from '../components/dataset/DatasetSelectPanel'
-
-import ConfigPanel from '../components/analysis/ConfigPanel'
-import KSearchViz from '../components/analysis/KSearchViz'
-import KnnFitPredictViz from '../components/analysis/KNNFitPredictViz'
-import ResultsPanel from '../components/analysis/ResultsPanel'
-
-import { useWorkflow } from '../hooks/useWorkflow'
 import { useAnalysis } from '../hooks/useAnalysis'
-import { useLoadingProgress } from '../hooks/useLoadingProgress'
 import { useDatasets } from '../hooks/useDatasets'
-
 import { analysisService } from '../services/analysisService'
-import type { AnalysisSource } from '../services/analysisService'
 
 import type { DatasetName, RunConfig } from '../types'
 
 export default function AnalysisPage() {
-    const { stage, navigate, restart } = useWorkflow()
-    const { result, error, execute, reset } = useAnalysis(analysisService)
-    const { 
-        datasets, 
-        isLoading: datasetsLoading, 
-        error: datasetsError, 
-        loadDatasets 
-    } = useDatasets()
-    const progress = useLoadingProgress(stage === 'loading')
 
-    const [showSplash, setShowSplash] = useState(true)
-    const [dataset, setDataset] = useState<DatasetName>('iris')
+  const {
+    result,
+    error,
+    isLoading,
+    execute,
+    reset
+  } = useAnalysis(analysisService)
 
-    const [uploadedFile, setUploadedFile] = useState<File | null>(null)
+  const {
+    datasets,
+    isLoading: fetching,
+    error: datasetError,
+    loadDatasets
+  } = useDatasets()
 
-    const [config, setConfig] = useState<RunConfig>({ train_ratio: 0.8, max_k: 25 })
-    
-    // Loading stage transition
-    useEffect(() => {
-        if (stage !== 'loading' || progress < 100) return 
+  const [dataset, setDataset] =
+    useState<DatasetName>('iris')
 
-        const timeout = setTimeout(() => {
-            navigate('configure')
-        }, 250)
+  const [file, setFile] =
+    useState<File | null>(null)
 
-        return () => clearTimeout(timeout)
-    }, [stage, progress, navigate])
+  const [config, setConfig] = useState<RunConfig>({
+    train_ratio: 0.8,
+    max_k: 25
+  })
 
-    // Event handlers
-    function handleStandardDatasets() {
-        reset()
-        setUploadedFile(null)
-        navigate('select')
-        void loadDatasets()
-    }
+  useEffect(() => {
+    void loadDatasets()
+  }, [loadDatasets])
 
-    function handleUploadedDataset(file: File) {
-        reset()
-        setUploadedFile(file)
-        navigate('configure')
-    }
-  
-    function handleDatasetSelect(nextDataset: DatasetName) {
-        reset()
-        setUploadedFile(null)
-        setDataset(nextDataset)
-        navigate('loading')
-    }
+  const info = result?.dataset ?? (
+    file
+      ? undefined
+      : datasets.find(d => d.name === dataset)
+  )
 
-    function handleRun() {
-        const source: AnalysisSource = uploadedFile
-            ? { kind: 'uploaded', file: uploadedFile}
-            : { kind: 'standard', dataset }
-
-        navigate('search')
-        void execute(source, config)
-    }
-
-    function handleConfigBack() {
-        reset()
-
-        if (uploadedFile) {
-            setUploadedFile(null)
-            navigate('source')
-        } else {
-            navigate('select')
-        }
-    }
-
-    function handleSearchBack() {
-        reset()
-        navigate('configure')
-    }
-
-    function handleRestart() {
-        reset()
-        setUploadedFile(null)
-        restart()
-    }
-
-    // render
-    return (
-        <div className="min-h-screen bg-ink bg-grid bg-grid text-paper font-body">
-        
-            {showSplash ? (
-                <SplashScreen onDone={() => setShowSplash(false)} />
-            ) : (
-                <>
-                    <StepHeader
-                        stage={stage}
-                        onHome={handleRestart}
-                    />
-
-                    <main className="px-6 py-14 min-h-[80vh] flex items-center justify-center">
-                        <AnimatePresence mode="wait">
-                            
-                            {/* Data source */}
-                            {stage === 'source' && (
-                                <motion.div 
-                                    key="source" 
-                                    exit={{ opacity: 0}} 
-                                    className="w-full"
-                                >
-                                    <DataSourcePanel
-                                        onStandardDatasets={handleStandardDatasets}
-                                        onUploadDataset={handleUploadedDataset}
-                                    />
-                                </motion.div>
-                            )}
-
-                            {/* Dataset selection */}
-                            {stage === 'select' && (
-                                <motion.div 
-                                    key="select" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    {datasetsLoading ? (
-                                        <LoadingBar
-                                            progress={0}
-                                            label="Fetching datasets"
-                                            sublabel='Retrieving available datasets from the server'
-                                        />
-                                    ) : datasetsError ? (
-                                        <ErrorBlock
-                                            message={datasetsError}
-                                            onBack={() => navigate('source')}
-                                        />
-                                    ) : (
-                                        <DatasetSelectPanel
-                                            datasets={datasets} 
-                                            dataset={dataset} 
-                                            onSelect={handleDatasetSelect}
-                                            isLoading={datasetsLoading}
-                                            connectionError={datasetsError}
-                                            onRetry={loadDatasets}
-                                        />
-                                    )}
-                                </motion.div>
-                            )}
-
-                            {/** Dataset loading */}
-                            {stage === 'loading' && (
-                                <motion.div 
-                                    key="loading" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    <LoadingBar
-                                        progress={progress}
-                                        label={`Loading ${dataset.replace('_', ' ')}`}
-                                        sublabel="Preparing dataset selection"
-                                    />
-
-                                    <BackButton 
-                                        onClick={() => navigate('select')} 
-                                        label="Back to datasets" 
-                                    />
-                                </motion.div>
-                            )}
-
-                            {/** Configuration */}
-                            {stage === 'configure' && (
-                                <motion.div 
-                                    key="configure" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    <ConfigPanel
-                                        datasetInfo={{ 
-                                            display_name: uploadedFile
-                                                ? uploadedFile.name
-                                                : dataset.replace('_', ' '), 
-                                            samples: '—', 
-                                            features: '—' 
-                                        }}
-                                        config={config}
-                                        setConfig={setConfig}
-                                        onRun={handleRun}
-                                        onBack={handleConfigBack}
-                                    />
-                                </motion.div>
-                            )}
-
-                            {/** Optimal K search */}
-                            {stage === 'search' && (
-                                <motion.div 
-                                    key="search" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    {error ? (
-                                        <ErrorBlock 
-                                            message={error} 
-                                            onBack={handleSearchBack} 
-                                        />
-                                    ) : result ? (
-                                        <KSearchViz
-                                            kResults={result.k_results}
-                                            optimal={result.optimal_model}
-                                            onContinue={() => navigate('fit')}
-                                            onBack={handleSearchBack}
-                                        />
-                                    ) : (
-                                        <>
-                                            <LoadingBar
-                                                progress={92}
-                                                label="Searching for the optimal K"
-                                                sublabel={`Cross-validating odd K values up to ${config.max_k}`}
-                                            />
-                                            <BackButton 
-                                                onClick={handleSearchBack} 
-                                                label="Back to parameters" 
-                                            />
-                                        </>
-                                    )}
-                                </motion.div>
-                            )}
-
-                            { /** KNN fit and prediction */}
-                            {stage === 'fit' && result && (
-                                <motion.div 
-                                    key="fit" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    <KnnFitPredictViz
-                                        datasetInfo={result.dataset}
-                                        optimal={result.optimal_model}
-                                        testAccuracy={result.optimal_model.test_accuracy}
-                                        onContinue={() => navigate('results')}
-                                        onBack={() => navigate('search')}
-                                    />
-                                </motion.div>
-                            )}
-
-                            {/** Results */}
-                            {stage === 'results' && result && (
-                                <motion.div 
-                                    key="results" 
-                                    exit={{ opacity: 0 }} 
-                                    className="w-full"
-                                >
-                                    <ResultsPanel
-                                        result={result}
-                                        onRestart={handleRestart}
-                                        onBack={() => navigate('fit')}
-                                    />
-                                </motion.div>
-                            )}
-
-                        </AnimatePresence>
-
-                    </main>
-                </>
-            )}
-        </div>
+  function run() {
+    void execute(
+      file
+        ? { kind: 'uploaded', file }
+        : { kind: 'standard', dataset },
+      config
     )
+  }
+
+  return (
+    <DashboardShell
+      connected={datasets.length > 0 && !datasetError}
+      loading={fetching}
+    >
+
+      {/* Dashboard banner */}
+
+      <section
+        className="dashboard-hero"
+        id="dashboard"
+      >
+        <div>
+          <h1>Model Analysis Dashboard</h1>
+
+          <p>
+            Train, evaluate and visualise KNN
+            classification results on your dataset.
+          </p>
+        </div>
+
+        <div className="hero-art" aria-hidden="true">
+
+          <svg viewBox="0 0 240 110">
+
+            <g
+              fill="none"
+              stroke="#93a7eb"
+              strokeDasharray="4 4"
+            >
+              <path d="M120 55 49 26M120 55 75 86M120 55 170 14M120 55 194 82" />
+              <circle cx="120" cy="55" r="25" />
+              <circle cx="120" cy="55" r="38" />
+            </g>
+
+            <g fill="#4b55d9">
+              <circle cx="120" cy="55" r="8" />
+              <circle cx="49" cy="26" r="6" />
+              <circle cx="170" cy="14" r="6" />
+            </g>
+
+            <g fill="#009b87">
+              <circle cx="75" cy="86" r="6" />
+              <circle cx="194" cy="82" r="6" />
+            </g>
+
+          </svg>
+
+          <b>KNN</b>
+
+        </div>
+
+      </section>
+
+      {/* Statistics */}
+
+      <SummaryCards
+        dataset={info}
+        result={result}
+      />
+
+      {/* Error and loading states */}
+
+      {error && (
+        <div className="dashboard-error" role="alert">
+          Analysis failed: {error}
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="run-status" role="status">
+          <Activity size={18} />
+
+          Analysis in progress. Results will appear
+          when the server responds.
+        </div>
+      )}
+
+      {/* Configuration and accuracy */}
+
+      <div className="dashboard-middle">
+
+        <ModelConfiguration
+          datasets={datasets}
+          dataset={dataset}
+          file={file}
+          config={config}
+          loading={isLoading}
+          fetching={fetching}
+          error={datasetError}
+
+          onRetry={() => void loadDatasets()}
+
+          onDataset={name => {
+            reset()
+            setDataset(name)
+            setFile(null)
+          }}
+
+          onFile={next => {
+            reset()
+            setFile(next)
+          }}
+
+          onConfig={next => {
+            reset()
+            setConfig(next)
+          }}
+
+          onRun={run}
+        />
+
+        <AccuracyChart
+          result={result}
+          loading={isLoading}
+        />
+
+      </div>
+
+      {/* Results */}
+
+      <div id="results" className="dashboard-results">
+
+        <div className="results-heading">
+
+          <h2>Analysis results</h2>
+
+          {result && (
+            <p>
+              {result.split.training_samples} training
+              {' · '}
+              {result.split.test_samples} testing samples
+            </p>
+          )}
+
+        </div>
+
+        <div className="dashboard-bottom">
+
+          <ClassificationMetrics result={result} />
+
+          <NeighbourPlot
+            key={
+              result
+                ? `${result.dataset.display_name}-${result.optimal_model.k}`
+                : 'empty'
+            }
+            visualisation={result?.visualisation}
+            classes={result?.dataset.classes ?? []}
+          />
+
+        </div>
+
+      </div>
+
+    </DashboardShell>
+  )
 }

@@ -1,0 +1,73 @@
+/** 
+  * Responsible for the colour palette, typography, global styles,
+  * launch screen and branding animations.
+  */
+
+
+/* Global theme */
+
+:root {
+  font-family: Inter, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  color: #15213d;
+  background: #f4f6fb;
+  color-scheme: light;
+
+  --ink: #15213d;
+  --muted: #63718b;
+  --line: #e1e6f0;
+  --primary: #4b55d9;
+  --success: #008b78;
+  --surface: #ffffff;
+  --shadow: 0 3px 10px #24335c0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid #8796ee;
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

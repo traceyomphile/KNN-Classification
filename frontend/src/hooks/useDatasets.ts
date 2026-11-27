@@ -3,7 +3,7 @@
  * @traceyomphile
  */
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { fetchDatasets } from '../api/datasetApi'
 import type { DatasetSummary } from '../types'
 
@@ -12,7 +12,7 @@ export function useDatasets() {
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    async function loadDatasets() {
+    const loadDatasets = useCallback(async () => {
         setIsLoading(true)
         setError(null)
 
@@ -28,7 +28,7 @@ export function useDatasets() {
         } finally {
             setIsLoading(false)
         }
-    }
+    }, [])
 
     return {
         datasets,

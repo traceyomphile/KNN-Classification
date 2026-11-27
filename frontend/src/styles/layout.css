@@ -1,0 +1,307 @@
+/*
+ * Responsible for the header, sidebar, navigation, workspace and dashboard banner.
+ */
+
+
+/* Application shell */
+
+.dashboard-shell {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  grid-template-rows: 66px 1fr;
+  min-height: 100vh;
+}
+
+/* Header */
+
+.dashboard-header {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 0 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  box-shadow: var(--shadow);
+}
+
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.dashboard-brand svg {
+  color: var(--primary);
+}
+
+/* Connection indicator */
+
+.connection {
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.connection span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c39032;
+}
+
+.connection .connected {
+  background: var(--success);
+  box-shadow: 0 0 0 4px #e1f5ef;
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 6px;
+}
+
+/* Sidebar */
+
+.dashboard-sidebar {
+  position: sticky;
+  top: 66px;
+  height: calc(100vh - 66px);
+
+  background: #f9faff;
+  border-right: 1px solid var(--line);
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 28px 13px 20px;
+}
+
+.dashboard-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 13px 14px;
+  font-weight: 600;
+  font-size: 14px;
+
+  border-radius: 9px;
+}
+
+.nav-link svg {
+  color: #647391;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--primary);
+  background: #e6e9ff;
+}
+
+.nav-link.active svg {
+  color: var(--primary);
+}
+
+/* Sidebar information card */
+
+.sidebar-note {
+  margin-top: auto;
+
+  background: linear-gradient(
+    135deg,
+    #e4e8ff,
+    #d5edf5
+  );
+
+  padding: 20px 16px;
+  border-radius: 12px;
+}
+
+.sidebar-note svg {
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.sidebar-note strong {
+  display: block;
+}
+
+.sidebar-note p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #53617d;
+}
+
+/* Main content */
+
+.dashboard-content {
+  min-width: 0;
+  width: 100%;
+  max-width: 1800px;
+
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Hero banner */
+
+.dashboard-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+
+  background:
+    radial-gradient(
+      ellipse at 100% 120%,
+      #b5d4fc 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      110deg,
+      #e8eaff,
+      #dce8fd
+    );
+
+  padding: 23px 27px;
+  border-radius: 15px;
+  min-height: 122px;
+}
+
+.dashboard-hero h1 {
+  font-size: clamp(25px, 2.7vw, 37px);
+  font-weight: 780;
+  letter-spacing: -0.045em;
+
+  margin: 0 0 7px;
+  line-height: 1.15;
+}
+
+.dashboard-hero p {
+  margin: 0;
+  color: #53617d;
+  font-size: 14px;
+}
+
+.hero-art {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 290px;
+}
+
+.hero-art svg {
+  width: 200px;
+  height: 90px;
+}
+
+.hero-art b {
+  padding: 9px 18px;
+  border-radius: 9px;
+  background: #365cce;
+  color: white;
+  font-size: 20px;
+}
+
+/* Shared dashboard cards */
+
+.dashboard-card {
+  min-width: 0;
+  padding: 18px;
+
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  box-shadow: var(--shadow);
+}
+
+.dashboard-card h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 750;
+
+  margin: 0 0 16px;
+}
+
+.dashboard-card h2 svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Dashboard grids */
+
+.dashboard-middle {
+  display: grid;
+
+  grid-template-columns:
+    minmax(290px, 0.95fr)
+    minmax(0, 1.8fr);
+
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dashboard-bottom {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.25fr)
+    minmax(0, 1.35fr);
+
+  gap: 16px;
+  align-items: start;
+}
+
+/* Results heading */
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  margin: 23px 0 12px;
+}
+
+.results-heading h2 {
+  margin: 0;
+  font-weight: 750;
+  font-size: 19px;
+}
+
+.results-heading p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
