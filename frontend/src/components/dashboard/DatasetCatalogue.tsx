@@ -1,6 +1,9 @@
 
-import { Check, Database, FileSpreadsheet, Upload, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Database, Eye, FileSpreadsheet, Upload, X } from 'lucide-react'
 import type { DatasetName, DatasetSummary } from '../../types'
+import type { PreviewSource } from '../../api/datasetPreviewApi'
+import DatasetPreviewModal from './DatasetPreviewModal'
 
 interface Props {
   datasets: DatasetSummary[]
@@ -17,6 +20,7 @@ interface Props {
 }
 
 export default function DatasetCatalogue(p: Props) {
+    const [preview, setPreview] = useState<PreviewSource | null>(null)
     return (
         <div className="dataset-catalogue">
 
@@ -28,7 +32,8 @@ export default function DatasetCatalogue(p: Props) {
             </h2>
 
             <p className="table-caption">
-                Choose a built-in scikit-learn dataset.
+                Click to select a dataset.
+                Double-click or use Preview to inspect it.
             </p>
 
             {p.error && 
@@ -54,32 +59,44 @@ export default function DatasetCatalogue(p: Props) {
 
             <div className="catalogue-grid">
                 {p.datasets.map(d => {
-                    const selected = !p.file && p.dataset === d.name
+                    const name = d.name as DatasetName
+                    const selected = !p.file && p.dataset === name
+                    const open = () => setPreview({ kind: 'standard', dataset: name, title: d.display_name })
 
                     return (
-                        <button 
-                            key={d.name} 
-                            type="button" 
-                            disabled={p.loading} 
-                            aria-pressed={selected}
-                            className={`catalogue-item ${selected ? 'is-selected' : ''}`} 
-                            onClick={() => p.onDataset(d.name)}
+                        <div 
+                            className={`catalogue-upload preview-catalogue-item ${selected ? 'is-selected' : ''}`}
+                            key={name}
                         >
-                            <span className="catalogue-icon">
-                                <Database size={22} />
-                            </span>
-                            
-                            <span className="catalogue-info">
-                                <strong>{d.display_name}</strong>
-                                <small>{d.samples} samples · {d.features} features · {d.classes.length} classes</small>
-                            </span>
-                            {selected && 
-                                <Check 
-                                    size={19} 
-                                    className="selection-check" 
-                                />
-                            }
-                        </button>
+                            <button
+                                type='button'
+                                disabled={p.loading}
+                                aria-pressed={selected}
+                                className={`catalogue-item ${selected ? 'is-selected' : ''}`}
+                                onClick={() => p.onDataset(name)}
+                                onDoubleClick={open}
+                            >
+                                <span className='catalogue-icon'>
+                                    <Database size={22} />
+                                </span>
+                                <span className='catalogue-info'>
+                                    <strong>{d.display_name}</strong>
+                                    <small>{d.samples} samples • {d.features} features • {d.classes.length} classes</small>
+                                </span>
+                                {selected && 
+                                    <Check size={19} className='selection-check' />
+                                }
+                            </button>
+                            <button
+                                type="button"
+                                className='preview-control'
+                                aria-label={`Preview ${d.display_name}`}
+                                title="Preview dataset"
+                                onClick={open}
+                            >
+                                <Eye size={17} />
+                            </button>
+                        </div>
                     )
                 })}
             </div>
@@ -126,47 +143,66 @@ export default function DatasetCatalogue(p: Props) {
                 </div> : (
                     <div className="catalogue-grid">
 
-                        {p.uploads.map((file, index) => (
-                            <div 
-                                className={`catalogue-upload ${p.file === file ? 'is-selected' : ''}`} 
-                                key={index}
-                            >
-                                <button 
-                                    type="button" 
-                                    className="catalogue-item" 
-                                    aria-pressed={p.file === file} 
-                                    disabled={p.loading} 
-                                    onClick={() => p.onFile(file)}
+                        {p.uploads.map((file, index) => {
+                            const open = () => setPreview({ kind: 'uploaded', file, title: file.name })
+                            return (
+                                <div 
+                                    className={`catalogue-upload ${p.file === file ? 'is-selected' : ''}`} 
+                                    key={index}
                                 >
+                                    <button 
+                                        type="button" 
+                                        className="catalogue-item" 
+                                        aria-pressed={p.file === file} 
+                                        disabled={p.loading} 
+                                        onClick={() => p.onFile(file)}
+                                    >
 
-                                    <span className="catalogue-icon">
-                                        <FileSpreadsheet size={22} />
-                                    </span>
+                                        <span className="catalogue-icon">
+                                            <FileSpreadsheet size={22} />
+                                        </span>
 
-                                    <span className="catalogue-info">
-                                        <strong>{file.name}</strong>
-                                        <small>{(file.size / 1024).toFixed(1)} KB · Local file</small>
-                                    </span>
+                                        <span className="catalogue-info">
+                                            <strong>{file.name}</strong>
+                                            <small>{(file.size / 1024).toFixed(1)} KB · Local file</small>
+                                        </span>
 
-                                    {p.file === file && 
-                                        <Check size={19} className="selection-check" />
-                                    }
-                                </button>
+                                        {p.file === file && 
+                                            <Check size={19} className="selection-check" />
+                                        }
+                                    </button>
 
-                                <button 
-                                    type="button" 
-                                    className="remove-upload" 
-                                    aria-label={`Remove ${file.name}`} 
-                                    disabled={p.loading} 
-                                    onClick={() => p.onRemove(file)}
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-                        ))}
+                                    <button
+                                        type="button"
+                                        className='preview-control'
+                                        aria-label={`Preview ${file.name}`}
+                                        title="Preview dataset"
+                                        onClick={open}
+                                    >
+                                        <Eye size={17} />
+                                    </button>
+
+                                    <button 
+                                        type="button" 
+                                        className="remove-upload" 
+                                        aria-label={`Remove ${file.name}`} 
+                                        disabled={p.loading} 
+                                        onClick={() => p.onRemove(file)}
+                                    >
+                                        <X size={18} />
+                                    </button>
+                                </div>
+                            )
+                        })}
                     </div>
                 )}
             </section>
+            {preview && 
+                <DatasetPreviewModal
+                    source={preview}
+                    onClose={() => setPreview(null)}
+                />
+            }
         </div>
     )
 }
