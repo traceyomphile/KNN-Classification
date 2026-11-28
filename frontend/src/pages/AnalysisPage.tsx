@@ -8,6 +8,7 @@ import SummaryCards from '../components/dashboard/SummaryCards'
 import ModelConfiguration from '../components/dashboard/ModelConfiguration'
 import AccuracyChart from '../components/dashboard/AccuracyChart'
 import AnalysisResults from '../components/dashboard/AnalysisResults'
+import FeatureExplorer from '../components/dashboard/FeatureExplorer'
 import DatasetCatalogue from '../components/dashboard/DatasetCatalogue'
 
 import { useAnalysis } from '../hooks/useAnalysis'
@@ -41,6 +42,7 @@ export default function AnalysisPage() {
     train_ratio: 0.8,
     max_k: 25
   })
+  const [analysisRevision, setAnalysisRevision] = useState(0)
   const pendingRun = useRef<{ previous: typeof result} | null>(null)
 
   useEffect(() => { void loadDatasets() }, [loadDatasets])
@@ -54,7 +56,8 @@ export default function AnalysisPage() {
 
     if (result && result !== pendingRun.current.previous) {
       pendingRun.current = null
-      setView('results')
+      setAnalysisRevision(revision => revision + 1)
+      setView('analysis')
       window.scrollTo(0, 0)
     }
   }, [result, isLoading, error])
@@ -213,13 +216,20 @@ export default function AnalysisPage() {
       {view === 'analysis' && 
         <div className='standalone-view analysis-view'>
           <h1>Analysis</h1>
-          
-          {error && 
-            <div className='dashboard-error' role='alert'>
-              Analysis failed: {error}
-            </div>
+          {status}
+          {result && 
+            <p className='table-caption'>
+              {result.dataset.display_name} • Optimal K = {result.optimal_model.k}
+            </p>
           }
           {chart}
+          {!isLoading &&
+            <FeatureExplorer
+              key={analysisRevision}
+              result={result}
+              onResults={() => navigate('results')}
+            />
+          }
         </div>
       }
 

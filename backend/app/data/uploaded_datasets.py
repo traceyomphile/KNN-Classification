@@ -5,7 +5,7 @@ from fastapi import UploadFile
 from app.data.uploaded import validator, parser, reader, transformer
 
 
-async def read_uploaded_dataset(file: UploadFile):
+async def read_uploaded_dataset(file: UploadFile, *, include_feature_names: bool = False):
     filename = file.filename or "uploaded_dataset"
     extension = Path(filename).suffix.lower()
 
@@ -32,6 +32,10 @@ async def read_uploaded_dataset(file: UploadFile):
     # 5. Validate transformed dataset
     validator.validate_features(X)
     validator.validate_classes(y, class_names)
+
+    # 6. Get feature names
+    if include_feature_names:
+        return X, y, class_names, Path(filename).stem, header[:-1]
 
     return X, y, class_names, Path(filename).stem 
 

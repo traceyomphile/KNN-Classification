@@ -19,6 +19,7 @@ def build_analysis_response(
     display_name: str,
     train_ratio: float,
     max_k: int,
+    feature_names=None,
 ):
     (
         X_train,
@@ -83,7 +84,14 @@ def build_analysis_response(
         model=model,
     )
 
+    feature_exploration = build_feature_exploration(
+        X, y, train_ids, class_names,
+        feature_names if feature_names is not None else [f"Feature {i + 1}" for i in range(X.shape[1])],
+        visualisation, dataset_name,
+    )
+
     return {
+        "feature_exploration": feature_exploration,
         "dataset": {
             "name": dataset_name,
             "display_name": display_name,
@@ -107,4 +115,51 @@ def build_analysis_response(
         "confusion_matrix": matrix.astype(int).tolist(),
         "classification_report": serialise_report(report),
         "visualisation": visualisation,
+    }
+
+def build_feature_exploration(
+        X: np.ndarray,
+        y: np.ndarray,
+        train_ids: np.ndarray,
+        class_names: np.ndarray,
+        feature_names,
+        visualisation: dict,
+        dataset_name: str,
+): 
+    """Return original feature values and training-only class summaries."""
+    names= [str(name).title() for name in feature_names]
+    if len(names) != X.shape[1]:
+        raise ValueError("Feature names do not match the number of feature columns.")
+
+    class_averages = []
+    for class_index, class_name in enumerate(class_names):
+        ids = train_ids[y[train_ids] == class_index]
+        class_averages.append({
+            'class_index': class_index,
+            'class_name': str(class_name).title(),
+            'training_samples': int(len(ids)),
+            'mean_values': X[ids].mean(axis=0).tolist() if len(ids) else None,
+        })
+
+    # Reuse the exact held-out cases in the final plot, but shuffle their
+    # order so the quiz does not expose the class-based selection order.
+    cases = visualisation['test_cases']
+    order = np.random.default_rng(42).permutation(len(cases))
+    samples = []
+
+    for position in order:
+        case = cases[int(position)]
+        sample_id = int(case['id'])
+        values = X[sample_id]
+        samples.append({
+            'id': sample_id,
+            'values': values.tolist(),
+            'pixels': values.reshape(8, 8).tolist() if dataset_name == 'digits' else None,
+        })
+
+    return {
+        'feature_names': names,
+        'class_averages': class_averages,
+        'samples': samples,
+        'pixel_max': 16 if dataset_name == 'digits' else None,
     }
