@@ -7,4 +7,5 @@
 @import "./styles/results.css";
 @import "./styles/responsive.css";
 @import "./styles/dataset-preview.css";
-@import "./styles/feature-explorer.css"
+@import "./styles/feature-explorer.css";
+@import "./styles/classification-explorer.css";

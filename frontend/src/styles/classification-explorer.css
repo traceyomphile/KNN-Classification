@@ -1,0 +1,28 @@
+.classification-explorer { min-width: 0; }
+.ce-plots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 260px),1fr)); gap: 16px; }
+.ce-figure { margin: 0; border: 1px solid #94a3b84d; border-radius: 12px; padding: 12px; min-width: 0; }
+.ce-figure figcaption { display: grid; gap: 4px; margin: 0 0 8px; }
+.ce-figure figcaption span { font-size: .83rem; opacity: .8; }
+.ce-figure svg { display: block; width: 100%; max-width: 430px; height: auto; margin: auto; }
+.ce-locked { aspect-ratio: 380/375; max-width: 430px; margin: auto; display: grid; place-items: center; text-align: center; padding: 20px; background: #94a3b811; border-radius: 8px; font-size: .9rem; box-sizing: border-box; }
+.ce-legend { display:flex; flex-wrap:wrap; gap: 8px 16px; font-size: .85rem; }
+.ce-legend span { display: inline-flex; align-items:center; gap: 6px; overflow-wrap: anywhere; }
+.ce-legend i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #94a3b8; flex-shrink: 0; }
+.ce-controls { display:grid; grid-template-columns: 1fr auto; align-items:center; gap: 10px; padding: 14px; border: 1px solid #94a3b844; border-radius: 10px; }
+.ce-controls input, .ce-range { grid-column: 1/-1; width: 100%; min-width: 0; }
+.ce-controls input { accent-color:#2563eb; margin:0; }
+.ce-range { display:flex; justify-content:space-between; font-size:.8rem; opacity:.75; }
+.ce-votes { display:grid; gap:9px; }
+.ce-vote { display:grid; grid-template-columns: minmax(0, 125px) minmax(0, 1fr) auto; align-items:center; gap:10px; font-size:.85rem; overflow-wrap:anywhere; }
+.ce-track { height: 12px; background:#94a3b829; border-radius:999px; overflow:hidden; }
+.ce-track > div { height:100%; border-radius:999px; transition:width .15s ease; }
+.ce-accuracy-toggle { min-width:0; }
+.ce-accuracy-toggle > summary { cursor:pointer; font-weight:650; list-style:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ce-accuracy-toggle > summary::-webkit-details-marker { display:none; }
+.ce-accuracy-toggle > summary .ce-chevron { margin-left:auto; transition: transform .15s; }
+.ce-accuracy-toggle[open] > summary .ce-chevron { transform:rotate(180deg); }
+.ce-accuracy-toggle .ce-chart-content { margin-top: 12px; max-width: 900px; }
+.ce-accuracy-toggle .accuracy-card { border:0; box-shadow:none; padding:0; min-height:0; background:transparent; }
+.ce-accuracy-toggle .accuracy-card > h2 { display:none; }
+.ce-accuracy-toggle .accuracy-chart { height: 230px !important; min-height: 0 !important; }
+@media (max-width: 500px) { .ce-controls { grid-template-columns: 1fr; } .ce-accuracy-toggle .accuracy-chart { height: 200px !important; } }

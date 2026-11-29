@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, Database, Pencil, Target } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Activity, Database, Pencil, Target, TrendingUp, ChevronDown } from 'lucide-react'
 
 import DashboardShell from '../components/dashboard/DashboardShell'
 import type { DashboardView } from '../components/dashboard/DashboardShell'
@@ -16,6 +17,26 @@ import { useDatasets } from '../hooks/useDatasets'
 import { analysisService } from '../services/analysisService'
 
 import type { DatasetName, RunConfig } from '../types'
+
+function CompactAccuracyChart({ chart }: { chart: ReactNode }) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <details
+      className='dashboard-card ce-accuracy-toggle'
+      onToggle={e => setExpanded(e.currentTarget.open)}
+    >
+      <summary>
+        <TrendingUp size={21} />
+        K-value vs Accuracy
+        <ChevronDown
+          className='ce-chevron'
+          size={20}
+        />
+      </summary>
+      {expanded && <div className='ce-chart-content'>{chart}</div>}
+    </details>
+  )
+}
 
 export default function AnalysisPage() {
 
@@ -189,7 +210,7 @@ export default function AnalysisPage() {
         />
         {status}
         <div className='dashboard-middle'>
-          {configuration}{chart}
+          {configuration}
         </div>
       </>}
       
@@ -222,7 +243,10 @@ export default function AnalysisPage() {
               {result.dataset.display_name} • Optimal K = {result.optimal_model.k}
             </p>
           }
-          {chart}
+          <CompactAccuracyChart
+            key={analysisRevision}
+            chart={chart}
+          />
           {!isLoading &&
             <FeatureExplorer
               key={analysisRevision}

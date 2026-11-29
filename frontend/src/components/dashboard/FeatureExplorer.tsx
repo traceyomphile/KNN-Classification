@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Brain, CheckCircle, Info, Layers } from 'lucide-react'
 import type { ExplorationResponse, FeatureExploration } from '../../types'
+import ClassificationExplorer from './ClassificationExplorer'
 
 interface Props {
   result: ExplorationResponse | null
@@ -94,7 +95,9 @@ function SampleExplorer({ result, exploration, onResults }: { result: Exploratio
         <p className="fe-feedback-line"><Info size={18}/> {agreement ? 'Your prediction agrees with KNN.' : 'Your prediction differs from KNN.'} {answer.correct ? 'KNN was correct.' : 'KNN misclassified this sample.'}</p>
         <button type="button" className="fe-button" onClick={() => chooseSample((sampleIndex + 1) % exploration.samples.length)}>{sampleIndex === exploration.samples.length - 1 ? 'Back to first sample' : 'Next sample'} <ArrowRight size={16}/></button>
       </div>}
-      <div className="fe-footer"><button type="button" className="fe-button" onClick={onResults}>View final results <ArrowRight size={16}/></button></div>
     </section>
+    {answer && <ClassificationExplorer key={sample.id} result={result} test={answer}
+      experiment={exploration.classification_experiments?.find(e => e.id === sample.id)} revealed={revealed}/>}
+    <div className="fe-footer"><button type="button" className="fe-button" onClick={onResults}>View final results <ArrowRight size={16}/></button></div>
   </div>
 }

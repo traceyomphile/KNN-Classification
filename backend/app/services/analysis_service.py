@@ -90,6 +90,10 @@ def build_analysis_response(
         visualisation, dataset_name,
     )
 
+    feature_exploration['classification_experiments'] = build_classification_experiments(
+        model, X_test, y_train, train_ids, test_ids, visualisation, k_values, len(class_names)
+    )
+
     return {
         "feature_exploration": feature_exploration,
         "dataset": {
@@ -163,3 +167,48 @@ def build_feature_exploration(
         'samples': samples,
         'pixel_max': 16 if dataset_name == 'digits' else None,
     }
+
+def build_classification_experiments(
+        model,
+        X_test,
+        y_train,
+        train_ids,
+        test_ids,
+        visualisation,
+        k_values,
+        class_count
+):
+    """Return neighbours for each evaluated K in the original scaled feature space."""
+    cases = visualisation['test_cases']
+    positions = {int(sample_id): i for i, sample_id in enumerate(test_ids)}
+    selected = X_test[[positions[case['id']] for case in cases]]
+    experiments = [{'id': case['id'], 'options': []} for case in cases]
+
+    for k in k_values:
+        k = int(k)
+        if k == model.n_neighbors:
+            for experiment, case in zip(experiments, cases):
+                experiment['options'].append({
+                    'k': k,
+                    'training_ids': [n['training_id'] for n in case['neighbours']],
+                    'distances': [n['distance'] for n in case['neighbours']],
+                    'vote_counts': case['vote_counts'],
+                    'predicted_class_index': case['predicted_class_index'],
+                })
+            continue
+
+        distances, indices = model.kneighbors(selected, n_neighbors=k, return_distance=True)
+        for i, experiment in enumerate(experiments):
+            nearest = indices[i]
+            votes = np.bincount(y_train[nearest], minlength=class_count)
+            experiment['options'].append({
+                'k': k,
+                'training_ids': train_ids[nearest].astype(int).tolist(),
+                'distances': distances[i].round(6).tolist(),
+                'vote_counts': votes.astype(int).tolist(),
+                'predicted_class_index': int(np.argmax(votes)),
+            })
+
+    return experiments
+
+
