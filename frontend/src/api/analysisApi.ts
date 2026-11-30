@@ -1,5 +1,5 @@
 /**
- * Responsible for communicagting with analysis endpoints.
+ * Responsible for communicating with analysis endpoints.
  * @traceyomphile
  */
 

@@ -16,16 +16,18 @@ import {
     Menu,
     X,
     TrendingUp,
-    FlaskConical
+    FlaskConical,
+    Crosshair
 } from 'lucide-react'
 
-export type DashboardView = 'dashboard' | 'datasets' | 'analysis'  | 'lab' | 'results'
+export type DashboardView = 'dashboard' | 'datasets' | 'analysis'  | 'lab' | 'classification' | 'results'
 
 const links = [
     { id: 'dashboard', label: 'Dashboard', Icon: Home },
     { id: 'datasets', label: 'Datasets', Icon: Database },
     { id: 'analysis', label: 'Analysis', Icon: TrendingUp },
     { id: 'lab', label: 'KNN Lab', Icon: FlaskConical },
+    { id: 'classification', label: 'Classification Lab', Icon: Crosshair },
     { id: 'results', label: 'Results', Icon: BarChart3 },
 ] as const
 

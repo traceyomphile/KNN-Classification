@@ -1,6 +1,11 @@
 # app.services.analysis_service.py
 
 import numpy as np
+from collections import OrderedDict
+from threading import Lock
+from time import monotonic
+from uuid import uuid4
+from fastapi import HTTPException
 from sklearn.neighbors import KNeighborsClassifier
 from app.ml.preprocessing import split_and_scale_data
 from app.ml.evaluation import evaluate_k_values
@@ -10,6 +15,31 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
 )
+
+_ANALYSIS_TTL = 1800
+_ANALYSIS_LIMIT = 8
+_analysis_cache = OrderedDict()
+_analysis_lock = Lock()
+
+def remember_analysis(context):
+    now = monotonic()
+    with _analysis_lock:
+        for key in list(_analysis_cache):
+            if _analysis_cache[key][0] <= now:
+                del _analysis_cache[key]
+        while len(_analysis_cache) >= _ANALYSIS_LIMIT:
+            _analysis_cache.popitem(last=False)
+        key = uuid4().hex
+        _analysis_cache[key] = (now + _ANALYSIS_TTL, context)
+    return key
+
+def get_analysis_context(key):
+    with _analysis_lock:
+        entry = _analysis_cache.get(key)
+        if entry is None or entry[0] <= monotonic():
+            _analysis_cache.pop(key, None)
+            raise HTTPException(status_code=404, detail="Analysis expired or unavailable. Run analysis again.")
+        return entry[1]
 
 def build_analysis_response(
     X: np.ndarray,
@@ -28,7 +58,8 @@ def build_analysis_response(
         y_test,
         train_ids,
         test_ids,
-    ) = split_and_scale_data(X, y, train_ratio)
+        scaler,
+    ) = split_and_scale_data(X, y, train_ratio, return_scaler=True)
 
     k_values, cv_accuracies, test_accuracies = evaluate_k_values(
         X_train,
@@ -72,6 +103,7 @@ def build_analysis_response(
         )
     ]
 
+    projection_context = []
     visualisation = build_knn_visualisation(
         X_train=X_train,
         y_train=y_train,
@@ -82,6 +114,7 @@ def build_analysis_response(
         test_ids=test_ids,
         class_names=class_names,
         model=model,
+        projection_context=projection_context,
     )
 
     feature_exploration = build_feature_exploration(
@@ -94,7 +127,16 @@ def build_analysis_response(
         model, X_test, y_train, train_ids, test_ids, visualisation, k_values, len(class_names)
     )
 
+    analysis_id = remember_analysis({
+        "scaler": scaler, "projection": projection_context[0],
+        "model": model, "y_train": y_train, "train_ids": train_ids,
+        "k_values": tuple(int(k) for k in k_values),
+        "feature_count": X.shape[1], "class_count": len(class_names),
+        "dataset_name": dataset_name,
+    })
+
     return {
+        "analysis_id": analysis_id,
         "feature_exploration": feature_exploration,
         "dataset": {
             "name": dataset_name,

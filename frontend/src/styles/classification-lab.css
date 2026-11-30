@@ -1,0 +1,17 @@
+.custom-lab, .cl-form { display:grid; gap:16px; min-width:0; }
+.cl-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.cl-toolbar label, .cl-field, .cl-brush label { display:grid; gap:6px; font-size:.85rem; }
+.cl-toolbar select, .cl-field input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #94a3b888; border-radius:8px; padding:9px; font:inherit; color:inherit; background:Canvas; }
+.cl-fields-details { border:1px solid #94a3b84d; border-radius:10px; padding:12px; }
+.cl-fields-details summary { cursor:pointer; font-weight:600; }
+.cl-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:14px; max-height:420px; overflow:auto; margin-top:12px; padding:3px; }
+.cl-field { min-width:0; align-content:start; overflow-wrap:anywhere; }
+.cl-field small { opacity:.8; }
+.cl-field .cl-warning { color:#b45309; opacity:1; font-weight:600; }
+.cl-digit-editor { display:flex; gap:20px; flex-wrap:wrap; align-items:center; }
+.cl-pixel-grid { display:grid; grid-template-columns:repeat(8,1fr); width:min(256px,75vw); margin-top:12px; border:1px solid #64748b; gap:1px; background:#64748b; user-select:none; touch-action:none; }
+.cl-pixel-grid button { border:0; padding:0; aspect-ratio:1; cursor:crosshair; }
+.cl-pixel-grid button:focus-visible { outline:2px solid #60a5fa; outline-offset:-2px; z-index:1; }
+.cl-brush { display:grid; gap:12px; }
+.cl-k-select { display:grid; gap:6px; width:min(100%,240px); font-size:.85rem; }
+.cl-k-select select { color:inherit; background:Canvas; border:1px solid #94a3b888; border-radius:8px; padding:9px; font:inherit; }

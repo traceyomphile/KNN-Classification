@@ -11,6 +11,7 @@ import AccuracyChart from '../components/dashboard/AccuracyChart'
 import AnalysisResults from '../components/dashboard/AnalysisResults'
 import FeatureExplorer from '../components/dashboard/FeatureExplorer'
 import KNNLab from '../components/dashboard/KNNLab'
+import ClassificationLab from '../components/dashboard/ClassificationLab'
 import DatasetCatalogue from '../components/dashboard/DatasetCatalogue'
 
 import { useAnalysis } from '../hooks/useAnalysis'
@@ -290,6 +291,20 @@ export default function AnalysisPage() {
               onReveal={() => setLabRevealed(true)}
               onAnalysis={() => navigate('analysis')}
               onResults={() => navigate('results')}
+            />
+          }
+        </div>
+      }
+
+      {view === 'classification' &&
+        <div className='standalone-view lab-view'>
+          <h1>Classification Lab</h1>
+          {status}
+          {!isLoading &&
+            <ClassificationLab
+              key={analysisRevision}
+              result={result as ExplorationResponse | null}
+              onDashboard={() => navigate('dashboard')}
             />
           }
         </div>

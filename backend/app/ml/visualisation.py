@@ -7,6 +7,7 @@ from sklearn.neighbors import KNeighborsClassifier
 def project_to_two_dimensions(
     X_train: np.ndarray,
     X_test: np.ndarray,
+    *, return_context=False,
 ):
     """
     Fit PCA on training data only and transform both sets.
@@ -30,7 +31,9 @@ def project_to_two_dimensions(
     normalised_train = 0.5 + ((projected_train - centre) / shared_span) * 0.9
     normalised_test = 0.5 + ((projected_test - centre) / shared_span) * 0.9
 
-    return normalised_train, normalised_test, pca.explained_variance_ratio_
+    result =  (normalised_train, normalised_test, pca.explained_variance_ratio_)
+
+    return (*result, (pca, centre, shared_span)) if return_context else result
 
 
 def choose_visualisation_test_cases(
@@ -77,12 +80,17 @@ def build_knn_visualisation(
     test_ids: np.ndarray,
     class_names: np.ndarray,
     model: KNeighborsClassifier,
+    *, projection_context=None,
 ):
     """Create an honest frontend payload from the fitted model and real data."""
-    projected_train, projected_test, explained_variance = project_to_two_dimensions(
+    projected_train, projected_test, explained_variance, context = project_to_two_dimensions(
         X_train,
         X_test,
+        return_context=True,
     )
+
+    if projection_context is not None:
+        projection_context.append(context)
 
     selected_test_indices = choose_visualisation_test_cases(y_test, y_pred)
     selected_X_test = X_test[selected_test_indices]

@@ -32,4 +32,5 @@ export interface FeatureExploration {
 
 export type ExplorationResponse = AnalysisResponse & {
     feature_exploration?: FeatureExploration
+    analysis_id?: string
 }
