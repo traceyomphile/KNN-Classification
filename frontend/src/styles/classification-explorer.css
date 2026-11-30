@@ -26,3 +26,14 @@
 .ce-accuracy-toggle .accuracy-card > h2 { display:none; }
 .ce-accuracy-toggle .accuracy-chart { height: 230px !important; min-height: 0 !important; }
 @media (max-width: 500px) { .ce-controls { grid-template-columns: 1fr; } .ce-accuracy-toggle .accuracy-chart { height: 200px !important; } }
+.ce-axis-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; }
+.ce-axis-controls label { display:grid; gap:6px; font-size:.85rem; min-width:0; }
+.ce-axis-controls select { width:100%; min-width:0; padding:8px; border:1px solid #94a3b8; border-radius:7px; background:transparent; color:inherit; }
+.ce-axis-controls option { color:#0f172a; background:#fff; }
+.ce-lab-actions { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.ce-inspection { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.4fr); gap:16px; align-items:start; }
+.ce-neighbour-list, .ce-neighbour-detail .fe-table-scroll { max-height:360px; overflow:auto; }
+.ce-neighbour-detail { min-width:0; }
+.ce-neighbour-detail h4 { margin:0 0 6px; }
+.ce-active-neighbour { background:#2563eb15; }
+@media(max-width:800px) { .ce-inspection { grid-template-columns:1fr; } }

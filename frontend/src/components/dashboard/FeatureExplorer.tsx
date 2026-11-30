@@ -1,11 +1,16 @@
-import { useState } from 'react'
 import { ArrowRight, Brain, CheckCircle, Info, Layers } from 'lucide-react'
 import type { ExplorationResponse, FeatureExploration } from '../../types'
-import ClassificationExplorer from './ClassificationExplorer'
 
 interface Props {
   result: ExplorationResponse | null
   onResults: () => void
+  onLab: () => void
+  sampleIndex: number
+  guess: number | null
+  revealed: boolean
+  onSample: (index: number) => void
+  onGuess: (guess: number) => void
+  onReveal: () => void
 }
 
 function formatValue(value: number | undefined, average = false) {
@@ -14,27 +19,23 @@ function formatValue(value: number | undefined, average = false) {
   return Number(value.toPrecision(6)).toString()
 }
 
-export default function FeatureExplorer({ result, onResults }: Props) {
+export default function FeatureExplorer(props: Props) {
+  const { result, onResults } = props
   if (!result) return <section className="dashboard-card feature-explorer"><h2><Layers size={21} /> Explore feature values</h2><p className="empty-state">Run an analysis to explore a held-out test sample.</p></section>
   const exploration = result.feature_exploration
   if (!exploration?.samples.length) return <section className="dashboard-card feature-explorer"><h2><Layers size={21} /> Explore feature values</h2><p role="status">No feature exploration data was returned. Update the backend and run the analysis again.</p><button type="button" className="fe-button" onClick={onResults}>View final results <ArrowRight size={16}/></button></section>
-  return <SampleExplorer result={result} exploration={exploration} onResults={onResults}/>
+  return <SampleExplorer {...props} result={result} exploration={exploration}/>
 }
 
-function SampleExplorer({ result, exploration, onResults }: { result: ExplorationResponse; exploration: FeatureExploration; onResults: () => void }) {
-  const [sampleIndex, setSampleIndex] = useState(0)
-  const [guess, setGuess] = useState<number | null>(null)
-  const [revealed, setRevealed] = useState(false)
-  const sample = exploration.samples[sampleIndex]
+function SampleExplorer({ result, exploration, onResults, onLab, sampleIndex, guess, revealed, onSample, onGuess, onReveal }: Props & { result: ExplorationResponse; exploration: FeatureExploration }) {
+  const sample = exploration.samples[sampleIndex] ?? exploration.samples[0]
   const answer = result.visualisation.test_cases.find(test => test.id === sample.id)
   const classes = result.dataset.classes
   const correct = guess === answer?.true_class_index
   const agreement = guess === answer?.predicted_class_index
 
   function chooseSample(index: number) {
-    setSampleIndex(index)
-    setGuess(null)
-    setRevealed(false)
+    onSample(index)
   }
 
   return <div className="feature-explorer">
@@ -80,10 +81,10 @@ function SampleExplorer({ result, exploration, onResults }: { result: Exploratio
       <fieldset className="fe-choices" disabled={revealed}>
         <legend className="fe-sr-only">Choose a class</legend>
         {classes.map((name, index) => <label key={index} className={`fe-choice ${guess === index ? 'fe-selected' : ''}`}>
-          <input type="radio" name="feature-prediction" checked={guess === index} onChange={() => setGuess(index)}/><span>{name}</span>
+          <input type="radio" name="feature-prediction" checked={guess === index} onChange={() => onGuess(index)}/><span>{name}</span>
         </label>)}
       </fieldset>
-      {!revealed && <button className="fe-button fe-primary" type="button" disabled={guess === null || !answer} onClick={() => setRevealed(true)}>Submit prediction <ArrowRight size={16}/></button>}
+      {!revealed && <button className="fe-button fe-primary" type="button" disabled={guess === null || !answer} onClick={onReveal}>Submit prediction <ArrowRight size={16}/></button>}
       {!answer && <p role="alert">The matching model prediction is unavailable. Run the analysis again.</p>}
       {revealed && answer && guess !== null && <div className="fe-feedback" aria-live="polite">
         <div className="fe-answer-grid">
@@ -96,8 +97,6 @@ function SampleExplorer({ result, exploration, onResults }: { result: Exploratio
         <button type="button" className="fe-button" onClick={() => chooseSample((sampleIndex + 1) % exploration.samples.length)}>{sampleIndex === exploration.samples.length - 1 ? 'Back to first sample' : 'Next sample'} <ArrowRight size={16}/></button>
       </div>}
     </section>
-    {answer && <ClassificationExplorer key={sample.id} result={result} test={answer}
-      experiment={exploration.classification_experiments?.find(e => e.id === sample.id)} revealed={revealed}/>}
-    <div className="fe-footer"><button type="button" className="fe-button" onClick={onResults}>View final results <ArrowRight size={16}/></button></div>
+    <div className="fe-footer"><button type="button" className="fe-button fe-primary" onClick={onLab}>Explore classification in KNN Lab <ArrowRight size={16}/></button><button type="button" className="fe-button" onClick={onResults}>View final results <ArrowRight size={16}/></button></div>
   </div>
 }

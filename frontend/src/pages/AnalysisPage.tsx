@@ -10,13 +10,14 @@ import ModelConfiguration from '../components/dashboard/ModelConfiguration'
 import AccuracyChart from '../components/dashboard/AccuracyChart'
 import AnalysisResults from '../components/dashboard/AnalysisResults'
 import FeatureExplorer from '../components/dashboard/FeatureExplorer'
+import KNNLab from '../components/dashboard/KNNLab'
 import DatasetCatalogue from '../components/dashboard/DatasetCatalogue'
 
 import { useAnalysis } from '../hooks/useAnalysis'
 import { useDatasets } from '../hooks/useDatasets'
 import { analysisService } from '../services/analysisService'
 
-import type { DatasetName, RunConfig } from '../types'
+import type { DatasetName, RunConfig, ExplorationResponse } from '../types'
 
 function CompactAccuracyChart({ chart }: { chart: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
@@ -64,7 +65,18 @@ export default function AnalysisPage() {
     max_k: 25
   })
   const [analysisRevision, setAnalysisRevision] = useState(0)
+  const [sampleIndex, setSampleIndex] = useState(0)
+  const [guess, setGuess] = useState<number | null>(null)
+  const [revealed, setRevealed] = useState(false)
+  const [labRevealed, setLabRevealed] = useState(false)
   const pendingRun = useRef<{ previous: typeof result} | null>(null)
+
+  function chooseSample(index: number) {
+    setSampleIndex(index)
+    setGuess(null)
+    setRevealed(false)
+    setLabRevealed(false)
+  }
 
   useEffect(() => { void loadDatasets() }, [loadDatasets])
 
@@ -251,6 +263,32 @@ export default function AnalysisPage() {
             <FeatureExplorer
               key={analysisRevision}
               result={result}
+              onResults={() => navigate('results')}
+              onLab={() => navigate('lab')}
+              sampleIndex={sampleIndex}
+              guess={guess}
+              revealed={revealed}
+              onSample={chooseSample}
+              onGuess={setGuess}
+              onReveal={() => setRevealed(true)}
+            />
+          }
+        </div>
+      }
+
+      {view === 'lab' &&
+        <div className='standalone-view lab-view'>
+          <h1>KNN Lab</h1>
+          {status}
+          {!isLoading &&
+            <KNNLab
+              key={analysisRevision}
+              result={result as ExplorationResponse | null}
+              sampleIndex={sampleIndex}
+              onSample={chooseSample}
+              revealed={revealed || labRevealed}
+              onReveal={() => setLabRevealed(true)}
+              onAnalysis={() => navigate('analysis')}
               onResults={() => navigate('results')}
             />
           }

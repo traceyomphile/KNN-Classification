@@ -14,6 +14,7 @@ export interface ClassificationExperiment {
 }
 export interface FeatureExploration {
     feature_names: string[]
+    training_values?: { id: number; values: number[] }[]
     class_averages: {
         class_index: number
         class_name: string

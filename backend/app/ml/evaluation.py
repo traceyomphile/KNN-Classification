@@ -12,16 +12,22 @@ def evaluate_k_values(
     y_test: np.ndarray,
     max_k: int = 50,
 ):
-    n_splits = 5
+    class_counts = np.bincount(y_train)
+    populated_class_counts = class_counts[class_counts > 0]
+    n_splits = min(5, int(np.min(populated_class_counts)))
+    if n_splits < 2:
+        raise ValueError(
+            f"Not enough samples to perform cross-validation. "
+            f"Minimum class count: {np.min(populated_class_counts)}"
+        )
 
-    # K must fit inside the smallest cross-validation training fold.
     smallest_cv_training_size = len(X_train) - ceil(len(X_train) / n_splits)
     max_valid_k = min(max_k, smallest_cv_training_size)
 
-    k_values = list(range(1, max_valid_k + 1, 2))
+    k_values = list(range(1, max_valid_k + 1, 2)) 
     if not k_values:
-        raise ValueError("The training set is too small to evaluate K values.")
-
+        raise ValueError('The training set is too small to evaluate K values.')
+    
     cross_validation = StratifiedKFold(
         n_splits=n_splits,
         shuffle=True,

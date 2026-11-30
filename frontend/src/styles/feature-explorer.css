@@ -1,3 +1,4 @@
+/* Feature exploration and Analysis-only compact accuracy chart. */
 .feature-explorer { display: grid; gap: 20px; min-width: 0; }
 .fe-section { display: grid; gap: 15px; min-width: 0; }
 .fe-section h2, .fe-section h3, .fe-section p { margin: 0; }
@@ -33,3 +34,16 @@
 .fe-feedback-line svg { flex-shrink: 0; }
 .fe-footer { display: flex; justify-content: flex-end; border-top: 1px solid #94a3b844; padding-top: 12px; }
 .fe-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.fe-footer { gap: 12px; flex-wrap: wrap; }
+
+.ce-accuracy-toggle { min-width:0; }
+.ce-accuracy-toggle > summary { cursor:pointer; font-weight:650; list-style:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ce-accuracy-toggle > summary::-webkit-details-marker { display:none; }
+.ce-accuracy-toggle > summary .ce-chevron { margin-left:auto; transition: transform .15s; }
+.ce-accuracy-toggle[open] > summary .ce-chevron { transform:rotate(180deg); }
+.ce-accuracy-toggle .ce-chart-content { margin-top: 12px; max-width: 900px; }
+.ce-accuracy-toggle .accuracy-card { border:0; box-shadow:none; padding:0; min-height:0; background:transparent; }
+.ce-accuracy-toggle .accuracy-card > h2 { display:none; }
+.ce-accuracy-toggle .accuracy-chart { height: 230px !important; min-height: 0 !important; }
+@media (max-width: 500px) { .ce-accuracy-toggle .accuracy-chart { height: 200px !important; } }

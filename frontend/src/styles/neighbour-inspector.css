@@ -1,0 +1,35 @@
+/* Self-contained neighbour inspection styles. */
+.ni-panel { min-width: 0; display: grid; gap: 12px; align-content: start; border: 1px solid #94a3b84d; border-radius: 12px; padding: 12px; }
+.ni-heading { display: grid; gap: 5px; }
+.ni-heading h3, .ni-panel h4, .ni-panel p { margin: 0; }
+.ni-heading h3 { font-size: 1rem; }
+.ni-empty { padding: 16px 0; font-size: .85rem; opacity: .75; }
+.ni-list { display: grid; gap: 5px; max-height: 172px; overflow: auto; padding: 2px; overscroll-behavior: contain; }
+.ni-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 6px; width: 100%; min-width: 0; text-align: left; color: inherit; font: inherit; font-size: .78rem; cursor: pointer; background: transparent; border: 1px solid #94a3b84d; border-radius: 7px; padding: 8px 7px; }
+.ni-row:hover { background: #94a3b814; }
+.ni-row[aria-pressed="true"] { background: #2563eb12; border-color: #2563eb; }
+.ni-row:focus-visible, .ni-comparison summary:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+.ni-rank, .ni-distance { font-variant-numeric: tabular-nums; }
+.ni-rank { font-weight: 650; }
+.ni-class { display: flex; align-items: center; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.ni-class i { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; }
+.ni-detail { display: grid; gap: 10px; min-width: 0; border-top: 1px solid #94a3b84d; padding-top: 12px; }
+.ni-detail-heading { display: flex; justify-content: space-between; align-items: start; gap: 8px; flex-wrap: wrap; }
+.ni-detail-heading h4 { font-size: .9rem; }
+.ni-detail-heading p { margin-top: 3px; font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; }
+.ni-distance-summary { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.ni-distance-summary span { font-size: .7rem; opacity: .75; }
+.ni-distance-summary strong { font-size: .95rem; }
+.ni-comparison { border: 1px solid #94a3b84d; border-radius: 8px; min-width: 0; }
+.ni-comparison summary { cursor: pointer; padding: 9px; font-size: .8rem; font-weight: 600; }
+.ni-comparison summary span { font-size: .7rem; opacity: .75; margin-left: 4px; }
+.ni-comparison > p { padding: 8px; }
+.ni-feature-scroll { max-height: 220px; overflow: auto; overscroll-behavior: contain; }
+.ni-feature-table { width: 100%; border-collapse: collapse; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.ni-feature-table th, .ni-feature-table td { text-align: left; padding: 6px 5px; border-top: 1px solid #94a3b833; }
+.ni-feature-table thead th { position: sticky; top: 0; background: Canvas; color: CanvasText; white-space: nowrap; }
+.ni-feature-table tbody th { font-weight: 500; overflow-wrap: anywhere; min-width: 65px; }
+.ni-digits { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.ni-digit { margin: 0; text-align: center; min-width: 0; }
+.ni-digit svg { display: block; width: 100%; max-width: 100px; margin: auto; border-radius: 4px; }
+.ni-digit figcaption { margin-top: 4px; font-size: .73rem; }

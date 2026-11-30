@@ -19,7 +19,7 @@ def build_analysis_response(
     display_name: str,
     train_ratio: float,
     max_k: int,
-    feature_names=None,
+    feature_names: list[str],
 ):
     (
         X_train,
@@ -86,7 +86,7 @@ def build_analysis_response(
 
     feature_exploration = build_feature_exploration(
         X, y, train_ids, class_names,
-        feature_names if feature_names is not None else [f"Feature {i + 1}" for i in range(X.shape[1])],
+        feature_names,
         visualisation, dataset_name,
     )
 
@@ -163,6 +163,7 @@ def build_feature_exploration(
 
     return {
         'feature_names': names,
+        'training_values': [{'id': int(i), 'values': X[i].tolist()} for i in train_ids],
         'class_averages': class_averages,
         'samples': samples,
         'pixel_max': 16 if dataset_name == 'digits' else None,
