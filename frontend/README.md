@@ -1,84 +1,55 @@
-# KNN Classification Visualizer Frontend
+# KNN Classification Frontend
 
-This frontend is the interactive React + TypeScript interface for the KNN Classification Visualizer.
+The frontend is the React interface for exploring KNN classification experiments, dataset previews, model results, and custom predictions.
 
-It guides the user through a visual workflow for exploring how the K-Nearest Neighbours algorithm behaves on either:
+## Project Structure
 
-- built-in standard scikit-learn datasets, or
-- a user-uploaded CSV/TSV dataset.
+- `src/pages/` — top-level application pages.
+- `src/components/` — dashboard, dataset, result, chart, and classification components.
+- `src/hooks/` — data-loading and analysis state hooks.
+- `src/api/` — typed HTTP communication with the backend.
+- `src/services/` — frontend service and data transformation logic.
+- `src/types/` — shared TypeScript interfaces.
+- `src/styles/` — application layout, component, and responsive styles.
+- `public/` — static branding and icon assets.
+- `vite.config.ts` — Vite configuration and backend development proxy.
 
-## What the UI does
+## Responsibilities
 
-The frontend currently supports the following flow:
+- Select built-in datasets or upload CSV/TSV files.
+- Preview datasets and their class distributions.
+- Configure train/test and maximum-K options.
+- Display K-accuracy charts, PCA visualisations, metrics, and confusion matrices.
+- Explore nearest neighbours and submit custom feature values for classification.
+- Present the complete workflow through animated, responsive interface components.
 
-1. Choose a data source
-   - Standard datasets
-   - Upload a CSV or TSV file
-2. Select a built-in dataset, if applicable
-3. Review the loading state
-4. Configure the train/test split ratio and maximum K
-5. View the K-search visualization
-6. Review the fit/predict visualization
-7. Inspect the final results and confusion matrix
+## Technologies
 
-## Dataset upload rules
-
-When a user uploads their own dataset:
-
-- only `.csv` and `.tsv` files are accepted
-- the file must include a header row
-- the last column is treated as the class/target label
-- all earlier columns must be numeric features
-- the uploaded file must be 10 MB or smaller
-
-## Frontend stack
-
-- React 19
+- React
 - TypeScript
-- Vite 8
-- Tailwind CSS 4
-- Framer Motion
+- Vite
+- Tailwind CSS
 - Recharts
-- Lucide React
+- Framer Motion
+- Lucide and Phosphor React icons
+- ESLint
 
-## Local development
+## Run
 
 From the project root:
 
 ```bash
-cd frontend
-npm install
+make install-frontend
+make frontend
+```
+
+The development server is available at http://localhost:5173. Vite proxies `/api` requests to the backend at http://localhost:8000.
+
+## Commands
+
+```bash
 npm run dev
-```
-
-The dev server runs at:
-
-- http://localhost:5173
-
-## Production build
-
-```bash
-cd frontend
 npm run build
-```
-
-## Linting
-
-```bash
-cd frontend
 npm run lint
+npm run preview
 ```
-
-## Environment variable
-
-The frontend reads the backend API base URL from:
-
-- `VITE_API_URL`
-
-If it is not set, it defaults to:
-
-- http://localhost:8000
-
-## Notes
-
-This frontend is meant to be used with the FastAPI backend in the root project. The backend provides the dataset list, performs KNN evaluation, and returns the structured visual payload that powers the charts and result panels.

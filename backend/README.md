@@ -1,135 +1,54 @@
 # KNN Classification Backend
 
-This backend powers the KNN Classification Visualizer with a FastAPI service that exposes endpoints for:
+The backend is the FastAPI service responsible for dataset access, uploaded-file validation, KNN model evaluation, and visualisation payloads.
 
-- listing built-in scikit-learn datasets
-- running KNN analysis on standard datasets
-- validating and analyzing uploaded CSV/TSV files
+## Project Structure
 
-## Features
+- `app/src/Main.py` — creates the FastAPI application and CORS configuration.
+- `app/api/` — health, dataset, analysis, and custom-classification routes.
+- `app/data/` — built-in scikit-learn datasets and uploaded CSV/TSV parsing.
+- `app/data/uploaded/` — upload parsing, validation, and transformation helpers.
+- `app/ml/` — train/test splitting, scaling, K-value evaluation, metrics, and visualisation.
+- `app/schemas/` — Pydantic request and response models.
+- `app/services/` — dataset previews and analysis orchestration.
+- `app/utils/` — formatting and report helpers.
+- `requirements.txt` — Python dependencies.
 
-- Loads four built-in classification datasets from scikit-learn:
-  - `iris`
-  - `digits`
-  - `wine`
-  - `breast_cancer`
-- Accepts user-uploaded datasets in `CSV` or `TSV` format
-- Uses the last column as the target/class label
-- Splits data into train and test sets with stratification
-- Standardizes features after splitting using `StandardScaler`
-- Evaluates odd K values using cross-validation
-- Returns chart and visualization data for the frontend
+## Responsibilities
 
-## Project structure
+- List and preview built-in datasets: Iris, Digits, Wine, and Breast Cancer.
+- Validate and process CSV or TSV uploads.
+- Split datasets into training and test sets and standardise features.
+- Evaluate odd K values with cross-validation and identify the optimal K.
+- Generate accuracy metrics, confusion matrices, PCA plots, and neighbour explanations.
+- Classify custom feature points using a completed in-memory analysis.
 
-- `Main.py` — FastAPI app, route definitions, and KNN analysis pipeline
-- `requirements.txt` — Python backend dependencies
+## Technologies
 
-## Backend dependencies
+- Python
+- FastAPI and Uvicorn
+- Pydantic and Pydantic Settings
+- NumPy
+- scikit-learn
+- Python Multipart
 
-The backend requirements are defined in [requirements.txt](requirements.txt):
-
-- `fastapi`
-- `uvicorn[standard]`
-- `pydantic`
-- `numpy`
-- `scikit-learn`
-- `python-multipart`
-
-## Local setup
+## Run
 
 From the project root:
 
 ```bash
-python3 -m venv backend/.venv
-source backend/.venv/bin/activate
-pip install --upgrade pip
-pip install -r backend/requirements.txt
-```
-
-On Windows PowerShell:
-
-```powershell
-backend\.venv\Scripts\Activate.ps1
-```
-
-## Run the backend
-
-From the project root:
-
-```bash
+make install-backend
 make backend
 ```
 
-Or manually:
+The API is available at http://localhost:8000, with interactive documentation at http://localhost:8000/docs.
 
-```bash
-source backend/.venv/bin/activate
-cd backend
-uvicorn Main:app --reload --port 8000
-```
+## API
 
-The API will be available at:
-
-- `http://localhost:8000`
-
-## API endpoints
-
-### `GET /api/health`
-
-Returns the current backend health status.
-
-### `GET /api/datasets`
-
-Returns metadata for the built-in datasets, including:
-
-- dataset name
-- display name
-- sample count
-- feature count
-- class list
-- class distribution
-
-### `POST /api/analyse`
-
-Runs KNN analysis on one of the standard built-in datasets.
-
-Request body:
-
-```json
-{
-  "dataset": "iris",
-  "train_ratio": 0.8,
-  "max_k": 25
-}
-```
-
-### `POST /api/analyse-upload`
-
-Runs KNN analysis on an uploaded dataset.
-
-Upload requirements:
-
-- file must be `CSV` or `TSV`
-- file must be UTF-8 encoded
-- file must contain a header row
-- last column is the target/class label
-- all earlier columns must be numeric features
-- file must be 10 MB or smaller
-- uploaded dataset must contain at least two numeric feature columns and one target column
-- each class must have at least three samples for a valid stratified split
-- uploaded datasets are limited to 10,000 rows
-
-## API docs
-
-FastAPI automatically provides interactive documentation at:
-
-- `http://localhost:8000/docs`
-- `http://localhost:8000/redoc`
-
-## Notes
-
-- The backend validates uploaded files before analysis begins.
-- The model pipeline uses `StandardScaler` on the training data only.
-- K values are evaluated as odd integers only.
-- PCA is used only for 2D visualization and not for the actual model decision process.
+- `GET /api/health` — service status.
+- `GET /api/datasets` — built-in dataset catalogue.
+- `GET /api/datasets/{dataset_name}/preview` — standard dataset preview.
+- `POST /api/datasets/preview-upload` — uploaded dataset preview.
+- `POST /api/analyse` — analyse a built-in dataset.
+- `POST /api/analyse-upload` — analyse an uploaded dataset.
+- `POST /api/classify` — classify a custom feature point.
