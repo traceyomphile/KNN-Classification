@@ -12,3 +12,5 @@
 @import "./styles/knn-lab.css";
 @import "./styles/neighbour-inspector.css";
 @import "./styles/classification-lab.css";
+@import "./styles/collapsible-section.css";
+@import "./styles/compact-results.css";

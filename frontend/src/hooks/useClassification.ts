@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 
-export function useClassificationAnimation(k: number, enabled: boolean, identity: string) {
+export function useClassificationAnimation(k: number, enabled: boolean, identity: string, active = true) {
   const end = k + 1
   const [state, setState] = useState({ identity, step: end, playing: false })
   const [speed, setSpeed] = useState(1)
   const current = state.identity === identity ? state : { identity, step: end, playing: false }
-  
   const step = enabled ? Math.min(current.step, end) : 0
-  const playing = enabled && current.playing && step < end
+  const playing = enabled && active && current.playing && step < end
   
   useEffect(() => {
     if (!playing) return

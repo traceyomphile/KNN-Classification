@@ -1,0 +1,25 @@
+.cr-results { display: grid; gap: 12px; min-width: 0; }
+.cr-results .results-heading { margin: 0; }
+.cr-results .cr-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.cr-results .cr-metrics > * { min-width: 0; }
+
+/* Only constrain the detailed Results visualisation, not metrics or icons. */
+.cr-neighbour-visualisation { width:100%; max-width:1050px; min-width:0; margin-inline:auto; }
+.cr-neighbour-visualisation > * { min-width:0; max-width:100%; }
+.cr-neighbour-visualisation svg[viewBox]:not(.lucide) {
+  display:block;
+  width:100%;
+  max-width:720px;
+  height:auto;
+  max-height:clamp(200px,44vh,400px);
+  margin-inline:auto;
+}
+@supports (height:1svh) {
+  .cr-neighbour-visualisation svg[viewBox]:not(.lucide) { max-height:clamp(200px,44svh,400px); }
+}

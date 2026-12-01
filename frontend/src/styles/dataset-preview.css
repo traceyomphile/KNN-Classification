@@ -3,14 +3,24 @@
 .preview-catalogue-item > .catalogue-item { flex: 1; min-width: 0; }
 .preview-control { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border: 1px solid #94a3b860; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; flex-shrink: 0; }
 .preview-control:hover { background: #94a3b820; }
-.preview-control:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.dataset-preview-dialog { position: fixed; inset: 0; margin: auto; padding: 0; width: min(900px, calc(100vw - 32px)); max-width: none; max-height: 90vh; max-height: 90dvh; border: 1px solid #94a3b860; border-radius: 16px; background: #fff; color: #172033; box-shadow: 0 20px 70px #0004; overflow: auto; }
+.preview-control:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+/* Keep shared components in sync with the modal's own colour scheme. */
+.dataset-preview-dialog {
+  color-scheme: light;
+  --surface: #ffffff;
+  --ink: #172033;
+  --muted: #64748b;
+  --line: #e1e6f0;
+  --primary: #2563eb;
+  --preview-table-header: #f1f5f9;
+}
+.dataset-preview-dialog { position: fixed; inset: 0; margin: auto; padding: 0; width: min(900px, calc(100vw - 32px)); max-width: none; max-height: 90vh; max-height: 90dvh; border: 1px solid #94a3b860; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 70px #0004; overflow: auto; }
 .dataset-preview-dialog::backdrop { background: #0f172a99; backdrop-filter: blur(2px); }
 .dataset-preview-content { padding: clamp(16px, 3vw, 28px); display: grid; gap: 16px; }
 .preview-header, .preview-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .preview-header h2 { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; overflow-wrap: anywhere; }
 .dataset-preview-content h3, .dataset-preview-content p { margin: 0; }
-.preview-header small, .preview-sample small, .preview-stats small, .preview-table small { color: #64748b; display: block; }
+.preview-header small, .preview-sample small, .preview-stats small, .preview-table small { color: var(--muted); display: block; }
 .preview-stats, .preview-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .preview-stats > div, .preview-sample { padding: 12px; border: 1px solid #94a3b84d; border-radius: 10px; }
 .preview-stats strong { display: block; font-size: 1.5rem; }
@@ -19,9 +29,19 @@
 .preview-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; }
 .preview-tags span { border: 1px solid #94a3b84d; padding: 4px 8px; border-radius: 6px; font-size: .85rem; overflow-wrap: anywhere; max-width: 100%; }
 .preview-table-scroll { overflow: auto; max-height: 310px; border: 1px solid #94a3b84d; border-radius: 8px; }
-.preview-table { border-collapse: collapse; width: 100%; font-size: .85rem; text-align: left; }
+.preview-table { color: var(--ink); border-collapse: collapse; width: 100%; font-size: .85rem; text-align: left; }
 .preview-table th, .preview-table td { padding: 8px 12px; border-bottom: 1px solid #94a3b830; }
 .preview-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.preview-table thead th { position: sticky; top: 0; background: #f1f5f9; z-index: 1; }
-@media (prefers-color-scheme: dark) { .dataset-preview-dialog { background: #182235; color: #e2e8f0; } .preview-table thead th { background: #273449; } .preview-header small, .preview-sample small, .preview-stats small, .preview-table small { color: #aab8cc; } }
+.preview-table thead th { position: sticky; top: 0; background: var(--preview-table-header); z-index: 1; }
+@media (prefers-color-scheme: dark) {
+  .dataset-preview-dialog {
+    color-scheme: dark;
+    --surface: #182235;
+    --ink: #e2e8f0;
+    --muted: #aab8cc;
+    --line: #3b475b;
+    --primary: #93b4ff;
+    --preview-table-header: #273449;
+  }
+}
 @media (max-width: 480px) { .preview-stats, .preview-sample-grid { gap: 6px; } .preview-sample, .preview-stats > div { padding: 7px; } .preview-sample { font-size: .8rem; } .preview-table th, .preview-table td { padding: 7px; } }

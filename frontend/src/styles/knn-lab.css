@@ -24,7 +24,7 @@
 .ce-figure { margin: 0; border: 1px solid #94a3b84d; border-radius: 12px; padding: 12px; min-width: 0; }
 .ce-figure figcaption { display: grid; gap: 4px; margin: 0 0 8px; }
 .ce-figure figcaption span { font-size: .83rem; opacity: .8; }
-.ce-figure svg { display: block; width: 100%; max-width: 430px; height: auto; margin: auto; }
+.ce-figure svg { display: block; width: 100%; height: auto; margin: auto; }
 .ce-locked { aspect-ratio: 380/375; max-width: 430px; margin: auto; display: grid; place-items: center; text-align: center; padding: 20px; background: #94a3b811; border-radius: 8px; font-size: .9rem; box-sizing: border-box; }
 .ce-legend { display:flex; flex-wrap:wrap; gap: 8px 16px; font-size: .85rem; }
 .ce-legend span { display: inline-flex; align-items:center; gap: 6px; overflow-wrap: anywhere; }
@@ -59,7 +59,7 @@
 .ce-after { grid-area: after; }
 .ce-workspace > .ni-panel { grid-area: inspector; }
 .ce-workspace .ce-figure { padding: 10px; }
-.ce-workspace .ce-figure svg { max-width: 100%; }
+
 .ce-workspace .ce-locked { min-height: 120px; }
 .ce-neighbour-marker { cursor: pointer; outline: none; }
 .ce-neighbour-marker:focus-visible > circle:nth-of-type(2) { stroke: #0f172a; stroke-width: 2.5; }
@@ -68,11 +68,11 @@
 .ce-legend i.ce-legend-ring { width: 15px; height: 15px; border: 2px dashed #64748b; background: transparent; }
 @container (min-width: 680px) {
   .ce-workspace { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "before before" "after inspector"; }
-  .ce-before svg { max-width: 360px !important; }
+
 }
 @container (min-width: 1040px) {
-  .ce-workspace { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); grid-template-areas: "before after inspector"; }
-  .ce-before svg { max-width: 100% !important; }
+  .ce-workspace { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(0,.95fr); grid-template-areas: "before after inspector"; }
+
 }
 .ce-animation { display:grid; gap:10px; padding:12px; border:1px solid #94a3b84d; border-radius:10px; }
 .ce-animation-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
@@ -82,3 +82,53 @@
 .ce-animation-controls .kl-button { padding:7px 10px; font-size:.85rem; }
 .ce-animation-progress { display:grid; gap:4px; font-size:.85rem; }
 .ce-animation-progress input { width:100%; accent-color:#2563eb; }
+
+/* Compact shared lab workspace: keep the active tool beside the after plot. */
+.ce-workspace-controls { display:grid; gap:9px; padding:10px; background:var(--surface,#fff); border:1px solid var(--line,#cbd5e1); border-radius:10px; min-width:0; }
+.ce-workspace-controls .ce-axis-toolbar { gap:8px; }
+.ce-workspace-controls .ce-axis-modes .kl-button, .ce-workspace-controls .ce-controls .kl-button { font-size:.8rem; padding:6px 9px; }
+.ce-workspace-controls .ce-controls { padding:8px; gap:6px; }
+.ce-workspace-controls .kl-select-label select { min-width:0; max-width:100%; }
+.ce-show-before { display:flex; align-items:center; gap:7px; font-size:.82rem; width:fit-content; cursor:pointer; }
+.ce-show-before input { accent-color:#2563eb; }
+.ce-tools { grid-area:inspector; display:grid; gap:8px; min-width:0; align-content:start; }
+.ce-tool-switch { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.ce-tool-switch .kl-button { padding:7px 4px; width:100%; min-width:0; font-size:.78rem; overflow-wrap:anywhere; }
+.ce-tool-switch button[aria-pressed="true"] { background:#2563eb; color:white; border-color:#2563eb; }
+.ce-tool-panel { display:grid; gap:10px; min-width:0; }
+.ce-vote-panel, .ce-statistics { border:1px solid #94a3b84d; border-radius:10px; padding:10px; min-width:0; display:grid; gap:9px; }
+.ce-tools .ce-vote { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; gap:5px; font-size:.78rem; }
+.ce-workspace.ce-single-plot { grid-template-areas:"after" "inspector"; grid-template-columns:minmax(0,1fr); }
+
+
+
+@container (min-width:680px) {
+  .ce-workspace.ce-single-plot { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-areas:"after inspector"; }
+  .ce-workspace-controls .ce-axis-toolbar { grid-template-columns:auto minmax(0,1fr); align-items:end; }
+  .ce-workspace-controls .ce-axis-toolbar > p { grid-column:1/-1; }
+  .ce-workspace-controls .ce-axis-controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+}
+@container (min-width:1040px) {
+  .ce-workspace.ce-single-plot { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); grid-template-areas:"after inspector"; }
+}
+/* Controls are in normal document flow: no floating panel over the plots. */
+.ce-workspace-controls { position:static; z-index:auto; box-shadow:none; }
+.ce-workspace-controls > .kl-select-label { max-width:280px; }
+.ce-workspace-controls .ce-controls { border:0; border-top:1px solid var(--line,#cbd5e1); border-radius:0; padding:8px 0 0; }
+.ce-workspace-controls .ce-axis-toolbar, .ce-workspace-controls .ce-axis-modes { min-width:0; }
+.ce-workspace-controls .ce-axis-modes .kl-button { white-space:normal; }
+/* Scale by available height AND column width. The fixed SVG viewBox preserves aspect ratio. */
+.classification-explorer { --ce-plot-size:clamp(220px,44vh,420px); }
+@supports (height:1svh) { .classification-explorer { --ce-plot-size:clamp(220px,44svh,420px); } }
+.ce-workspace .ce-figure svg { width:min(100%,var(--ce-plot-size)); max-width:100%; height:auto; margin-inline:auto; }
+.ce-workspace .ce-locked { width:min(100%,var(--ce-plot-size)); max-width:100%; height:auto; }
+.ce-workspace.ce-single-plot .ce-after svg { width:min(100%,var(--ce-plot-size)); }
+.ce-workspace .ce-figure { display:grid; align-content:start; }
+@container (min-width:680px) {
+  .ce-workspace-controls { grid-template-columns:minmax(0,1fr) auto; align-items:end; }
+  .ce-workspace-controls > .ce-axis-toolbar, .ce-workspace-controls > .kl-select-label, .ce-workspace-controls > p { grid-column:1/-1; }
+  .ce-workspace-controls > .ce-controls { grid-column:1; }
+  .ce-workspace-controls > .ce-show-before { grid-column:2; align-self:center; }
+  .ce-workspace-controls > .ce-axis-toolbar + .ce-show-before { grid-column:1/-1; }
+}
+@media(prefers-reduced-motion:reduce) { .ce-track > div { transition:none; } }

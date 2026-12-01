@@ -1,0 +1,19 @@
+/* Shared accordion; hidden panels keep their React state unless explicitly unmounted. */
+.cs-section { min-width:0; border:1px solid var(--line,#cbd5e1); border-radius:12px; background:var(--surface,Canvas); }
+.cs-heading { margin:0 !important; font-size:inherit; }
+.cs-heading > button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:left; padding:13px 15px; border:0; border-radius:12px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.cs-heading > button:focus-visible { outline:2px solid var(--primary,#2563eb); outline-offset:-3px; }
+.cs-title { display:grid; gap:4px; font-weight:700; min-width:0; overflow-wrap:anywhere; }
+.cs-description { font-size:.78rem; font-weight:400; color:var(--muted,inherit); }
+.cs-chevron { flex-shrink:0; transition:transform .15s; }
+.cs-heading > button[aria-expanded="true"] .cs-chevron { transform:rotate(180deg); }
+.cs-body { display:grid; min-width:0; gap:12px; padding:12px 15px 15px; border-top:1px solid var(--line,#cbd5e1); }
+.cs-body[hidden], .ce-tool-panel[hidden] { display:none !important; }
+.cs-accuracy .accuracy-card { border:0; box-shadow:none; padding:0; min-height:0; background:transparent; }
+.cs-accuracy .accuracy-card > h2 { display:none; }
+.cs-accuracy .accuracy-chart { height:230px !important; min-height:0 !important; }
+@media(max-width:500px) { .cs-accuracy .accuracy-chart { height:200px !important; } }
+@media(prefers-reduced-motion:reduce) { .cs-chevron { transition:none; } }
+
+.cs-chart-title { display:inline-flex; align-items:center; gap:8px; }
+.compact-dashboard-main { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }

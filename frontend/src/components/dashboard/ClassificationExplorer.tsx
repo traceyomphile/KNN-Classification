@@ -1,4 +1,5 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useId, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Activity, RotateCcw } from 'lucide-react'
 import type { AnalysisResponse, ClassificationExperiment, ClassificationOption, FeatureExploration, ClassificationPoint } from '../../types'
 import NeighbourInspector from './NeighbourInspector'
@@ -42,17 +43,36 @@ function ClassificationPlot({ points, test, option, after, revealed, predictedNa
         </g>
       })}
       <path d={`M ${px(test.x)} ${py(test.y)-9} L ${px(test.x)+9} ${py(test.y)} L ${px(test.x)} ${py(test.y)+9} L ${px(test.x)-9} ${py(test.y)} Z`} fill={visible && complete ? classColour(option.predicted_class_index) : '#111827'} stroke="#fff" strokeWidth="2" pointerEvents="none"><title>{visible && complete ? `Predicted test sample: ${predictedName}` : 'Unknown test sample'}</title></path>
-      {axes.xTicks?.map((v,i) => <text key={i} x={px(i/4)} y="341" textAnchor="middle" fill="currentColor" fontSize="8">{fmt(v)}</text>)}
-      {axes.yTicks?.map((v,i) => <text key={i} x="44" y={py(i/4)+3} textAnchor="end" fill="currentColor" fontSize="8">{fmt(v)}</text>)}
-      <text x="198" y="359" textAnchor="middle" fill="currentColor" fontSize="10">{axes.xLabel}</text>
-      <text transform="translate(9 178) rotate(-90)" textAnchor="middle" fill="currentColor" fontSize="10">{axes.yLabel}</text>
-    </svg> : <div className="ce-locked">Classification hidden until you submit your guess or reveal it in KNN Lab.</div>}
+      {axes.xTicks?.map((v,i) => <text key={i} x={px(i/4)} y="341" textAnchor="middle" fill="currentColor" fontSize="10">{fmt(v)}</text>)}
+      {axes.yTicks?.map((v,i) => <text key={i} x="44" y={py(i/4)+3} textAnchor="end" fill="currentColor" fontSize="10">{fmt(v)}</text>)}
+      <text x="198" y="359" textAnchor="middle" fill="currentColor" fontSize="12">{axes.xLabel}</text>
+      <text transform="translate(9 178) rotate(-90)" textAnchor="middle" fill="currentColor" fontSize="12">{axes.yLabel}</text>
+    </svg> : <div className="ce-locked">Classification hidden until you submit your prediction.</div>}
   </figure>
 }
 
-export default function ClassificationExplorer({ result, test, experiment, revealed, exploration, sample, initialK }: {
-  result: AnalysisResponse; test: TestCase; experiment?: ClassificationExperiment; revealed: boolean; exploration: FeatureExploration; sample: FeatureExploration["samples"][number]; initialK?: number
-}) {
+export interface ClassificationExplorerProps {
+  result: AnalysisResponse
+  test: TestCase
+  experiment?: ClassificationExperiment
+  revealed: boolean
+  exploration: FeatureExploration
+  sample: FeatureExploration['samples'][number]
+  initialK?: number
+  // UI only: render the test-sample selector inside the workspace controls.
+  sampleControl?: ReactNode
+  // UI only: false pauses playback while a parent panel is hidden.
+  active?: boolean
+}
+
+export default function ClassificationExplorer({
+  result, test, experiment, revealed, exploration, sample,
+  initialK, sampleControl, active = true,
+}: ClassificationExplorerProps) {
+  const sliderId = useId()
+  const [showBefore, setShowBefore] = useState(false)
+  const displayBefore = showBefore || !revealed
+  const [tool, setTool] = useState<"inspect" | "animation" | "stats">("inspect")
   const options = experiment?.options ?? []
   const optimal = result.optimal_model.k
   const [selectedK, setSelectedK] = useState(initialK ?? optimal)
@@ -108,7 +128,7 @@ export default function ClassificationExplorer({ result, test, experiment, revea
     const project = (v: number[]) => ({x:(v[xAxis]-xMin)/(xMax-xMin), y:(v[yAxis]-yMin)/(yMax-yMin)})
     return { points: sourcePoints.map(p => ({...p, ...project(rawById.get(p.id)!)})), test: {...test, ...project(sample.values)}, axes: {xLabel:exploration.feature_names[xAxis], yLabel:exploration.feature_names[yAxis], xTicks:Array.from({length:5},(_,i)=>xMin+(xMax-xMin)*i/4), yTicks:Array.from({length:5},(_,i)=>yMin+(yMax-yMin)*i/4)} }
   }, [activeMode,sourcePoints,test,rawById,exploration.samples,exploration.feature_names,sample,xAxis,yAxis])
-  const animation = useClassificationAnimation(option?.k ?? 0, revealed && !!option, `${test.id}:${option?.k ?? 0}`)
+  const animation = useClassificationAnimation(option?.k ?? 0, revealed && !!option, `${test.id}:${option?.k ?? 0}`, active && tool === "animation")
   const visibleOption = useMemo(() => {
     if (!option) return undefined
     const count = Math.min(animation.step, option.k)
@@ -125,9 +145,24 @@ export default function ClassificationExplorer({ result, test, experiment, revea
   const tied = option ? option.vote_counts.filter(v => v === maxVotes).length > 1 : false
   const mismatch = option && option.vote_counts[option.predicted_class_index] !== maxVotes
 
+  function inspectNeighbour(id: number) {
+    setInspected(id)
+    setTool('inspect')
+  }
+  const available = revealed && !!option && winner !== undefined
+  const activeTool = available ? tool : 'inspect'
+  const votePanel = option ? <div className="ce-vote-panel">
+      <h3>Neighbour votes</h3>
+      <div className="ce-votes">{classes.map((name,i) => <div className="ce-vote" key={i}>
+        <span>{name}</span><div className="ce-track"><div style={{width:`${(visibleOption?.vote_counts[i] ?? 0)/option.k*100}%`,background:classColour(i)}}/></div><strong>{visibleOption?.vote_counts[i] ?? 0}/{option.k}</strong>
+      </div>)}</div>
+  </div> : null
+
   return <section className="dashboard-card kl-section classification-explorer">
-    <h2><Activity size={21}/> Before &amp; after classification</h2>
-    <p className="table-caption">Both plots use the same axes and scale. Changing axes changes only the display; KNN still selects neighbours using every standardised feature.</p>
+    <h2><Activity size={21}/> Classification workspace</h2>
+    <p className="table-caption">Changing the axes or K here does not change the fitted optimal model. Neighbours are selected using all standardised features.</p>
+    <div className="ce-workspace-controls">
+      {sampleControl}
     <div className="ce-axis-toolbar">
       <div className="ce-axis-modes" role="group" aria-label="Plot mode">
         <button type="button" className="kl-button" aria-pressed={activeMode === 'features'} disabled={!hasRaw} onClick={() => setMode('features')}>Original features</button>
@@ -150,41 +185,53 @@ export default function ClassificationExplorer({ result, test, experiment, revea
     </div>
     {!options.length && <p role="status">Interactive K data is unavailable. Update the backend and run a fresh analysis.</p>}
     {revealed && option && <>
-      <h3>Experiment with K</h3>
-      <p className="table-caption">Change K to see how the same sample's neighbours, votes and predicted class change. This does not change the optimal model or Results.</p>
       <div className="ce-controls">
-        <label htmlFor="ce-k">K = <strong>{option.k}</strong>{option.k === optimal ? ' (optimal)' : ''}</label>
+        <label htmlFor={sliderId}>K = <strong>{option.k}</strong>{option.k === optimal ? ' (optimal)' : ''}</label>
         <button className="kl-button" type="button" onClick={() => setSelectedK(optimal)} disabled={option.k === optimal}><RotateCcw size={15}/> Reset to optimal K</button>
-        <input id="ce-k" aria-label="Number of neighbours" aria-valuetext={`K = ${option.k}`} type="range" min={0} max={options.length-1} step={1} value={index} disabled={options.length < 2} onChange={e => setSelectedK(options[Number(e.target.value)].k)}/>
+        <input id={sliderId} aria-label="Number of neighbours" aria-valuetext={`K = ${option.k}`} type="range" min={0} max={options.length-1} step={1} value={index} disabled={options.length < 2} onChange={e => setSelectedK(options[Number(e.target.value)].k)}/>
         <div className="ce-range"><span>K = {options[0].k}</span><span>K = {options[options.length-1].k}</span></div>
       </div>
     </>}
-    {revealed && option && <ClassificationAnimation animation={animation} k={option.k}/>}
-    <div className="ce-workspace">
-      <ClassificationPlot points={axesView.points} test={axesView.test} after={false} revealed={false} axes={axesView.axes}/>
-      <ClassificationPlot points={axesView.points} test={axesView.test} option={visibleOption} after revealed={revealed} complete={animation.complete} predictedName={winner === undefined ? undefined : classes[winner]} axes={axesView.axes} inspectedId={activeId} onInspect={setInspected}/>
-      <NeighbourInspector option={visibleOption} revealed={revealed} pointById={pointById} rawById={rawById} activeId={activeId} onInspect={setInspected} exploration={exploration} sample={sample}/>
+      {revealed && <label className="ce-show-before"><input type="checkbox" checked={showBefore} onChange={e => setShowBefore(e.target.checked)}/> Show before-classification plot</label>}
+    </div>
+    <div className={`ce-workspace ${displayBefore ? '' : 'ce-single-plot'}`}>
+      {displayBefore && <ClassificationPlot points={axesView.points} test={axesView.test} after={false} revealed={false} axes={axesView.axes}/>}
+      <ClassificationPlot points={axesView.points} test={axesView.test} option={visibleOption} after revealed={revealed} complete={animation.complete} predictedName={winner === undefined ? undefined : classes[winner]} axes={axesView.axes} inspectedId={activeId} onInspect={inspectNeighbour}/>
+      <div className="ce-tools" role="region" aria-label="Classification tools">
+        <div className="ce-tool-switch" role="group" aria-label="Workspace view">
+          {(['inspect','animation','stats'] as const).map(t => <button key={t} type="button" className="kl-button" aria-pressed={activeTool === t} disabled={t !== 'inspect' && !available} onClick={() => setTool(t)}>{t === 'inspect' ? 'Inspect' : t === 'animation' ? 'Animation' : 'Statistics'}</button>)}
+        </div>
+        <div className="ce-tool-panel" hidden={activeTool !== 'inspect'}>
+          <NeighbourInspector option={visibleOption} revealed={revealed} pointById={pointById} rawById={rawById} activeId={activeId} onInspect={inspectNeighbour} exploration={exploration} sample={sample} active={active && activeTool === "inspect"}/>
+        </div>
+        <div className="ce-tool-panel" hidden={activeTool !== 'animation'}>
+          {available && option && <><ClassificationAnimation animation={animation} k={option.k}/>{votePanel}</>}
+        </div>
+        <div className="ce-tool-panel ce-statistics" hidden={activeTool !== 'stats'}>
+          {available && option && winner !== undefined && <>
+            {!animation.complete && <p className="table-caption">Classification is in progress. Finish playback to reveal the prediction.</p>}
+      {animation.complete && scores && <p className="table-caption">Original dataset evaluation at this K: CV {(scores.cv_accuracy * 100).toFixed(2)}% · Test {(scores.test_accuracy * 100).toFixed(2)}%.</p>}
+            {votePanel}
+            {animation.complete && <p className="table-caption">Nearest neighbour distance: {fmt(option.distances[0])} · Winning vote share: {(maxVotes/option.k*100).toFixed(1)}%.</p>}
+      {animation.complete && (mismatch ? <p className="table-caption">The fitted optimal model's prediction is retained. Equal-distance neighbour ties can cause different selections in the library's prediction and neighbour-query routines.</p> : tied && <p className="table-caption">Vote tie: uniform KNN uses the lowest encoded class index among tied classes.</p>)}
+      <p className="table-caption">Vote fractions describe neighbour agreement, not calibrated probabilities. With equal-distance boundary ties, neighbour membership may change between K values.</p>
+          </>}
+        </div>
+      </div>
     </div>
     <div className="ce-legend" aria-label="Class and marker legend">
       {classes.map((name,i) => <span key={i}><i style={{background:classColour(i)}}/>{name}</span>)}
-      <span><i className="ce-legend-diamond" style={{background:'#111827'}}/>Unknown test sample</span>
+      {(displayBefore || !animation.complete) && <span><i className="ce-legend-diamond" style={{background:'#111827'}}/>Unknown test sample</span>}
       {animation.complete && winner !== undefined && <span><i className="ce-legend-diamond" style={{background:classColour(winner)}}/>Predicted test sample</span>}
       <span><i className="ce-legend-neighbour"/>Nearest neighbour</span>
       <span><i className="ce-legend-ring"/>Inspected neighbour</span>
     </div>
-    {revealed && option && winner !== undefined && <>
+    {available && option && winner !== undefined && <>
       {animation.complete && <div className="kl-answer-grid" aria-live="polite">
         <div className="kl-feature"><span>Predicted class at K = {option.k}</span><strong style={{color:classColour(winner)}}>{classes[winner]}</strong></div>
         <div className="kl-feature"><span>Actual class</span><strong>{test.true_class_name ?? "Unknown — custom sample"}</strong></div>
         <div className="kl-feature"><span>Classification</span><strong>{test.true_class_index === undefined ? 'Not evaluated' : winner === test.true_class_index ? 'Correct' : 'Incorrect'}</strong></div>
       </div>}
-      {animation.complete && scores && <p className="table-caption">Original dataset evaluation at this K: CV {(scores.cv_accuracy * 100).toFixed(2)}% · Test {(scores.test_accuracy * 100).toFixed(2)}%.</p>}
-      <h3>Neighbour votes</h3>
-      <div className="ce-votes">{classes.map((name,i) => <div className="ce-vote" key={i}>
-        <span>{name}</span><div className="ce-track"><div style={{width:`${(visibleOption?.vote_counts[i] ?? 0)/option.k*100}%`,background:classColour(i)}}/></div><strong>{visibleOption?.vote_counts[i] ?? 0}/{option.k}</strong>
-      </div>)}</div>
-      {animation.complete && (mismatch ? <p className="table-caption">The fitted optimal model's prediction is retained. Equal-distance neighbour ties can cause different selections in the library's prediction and neighbour-query routines.</p> : tied && <p className="table-caption">Vote tie: uniform KNN uses the lowest encoded class index among tied classes.</p>)}
-      <p className="table-caption">Vote fractions describe neighbour agreement, not calibrated probabilities. With equal-distance boundary ties, neighbour membership may change between K values.</p>
     </>}
   </section>
 }

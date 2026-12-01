@@ -33,3 +33,7 @@
 .ni-digit { margin: 0; text-align: center; min-width: 0; }
 .ni-digit svg { display: block; width: 100%; max-width: 100px; margin: auto; border-radius: 4px; }
 .ni-digit figcaption { margin-top: 4px; font-size: .73rem; }
+
+.ni-comparison .cs-heading > button { padding:9px; font-size:.8rem; }
+.ni-comparison .cs-body { padding:8px; }
+.ni-comparison .cs-chevron { width:15px; height:15px; }

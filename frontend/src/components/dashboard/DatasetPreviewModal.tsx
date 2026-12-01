@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Database, RefreshCw, X } from 'lucide-react'
 import { fetchDatasetPreview } from '../../api/datasetPreviewApi'
 import type { DatasetPreview, PreviewSource } from '../../api/datasetPreviewApi'
+import CollapsibleSection from '../common/CollapsibleSection'
 
 interface Props {
   source: PreviewSource
@@ -72,17 +73,20 @@ export default function DatasetPreviewModal({ source, onClose }: Props) {
               <strong>Class: {sample.class_name}</strong><small>Sample #{sample.id + 1}</small>
             </div>)}
           </div>}
-          <h3>{preview.pixel_max !== null ? 'Pixel feature values' : 'Sample feature values'}</h3>
+          <CollapsibleSection title={preview.pixel_max !== null ? 'Pixel feature values' : 'Sample feature values'} defaultOpen={preview.pixel_max === null}>
           <div className="preview-table-scroll" tabIndex={0} aria-label="Sample feature values">
             <table className="preview-table">
               <thead><tr><th scope="col">Feature</th>{preview.sample_rows.map(s => <th key={s.id} scope="col">Sample #{s.id + 1}<small>Class: {s.class_name}</small></th>)}</tr></thead>
               <tbody>{preview.feature_names.map((name, i) => <tr key={i}><th scope="row">{name}</th>{preview.sample_rows.map(s => <td key={s.id}>{format(s.values[i])}</td>)}</tr>)}</tbody>
             </table>
           </div>
+          </CollapsibleSection>
+          <CollapsibleSection title="Dataset metadata" description={`${preview.class_names.length} classes · ${preview.feature_names.length} features`}>
           <h3>Class names ({preview.class_names.length})</h3>
           <div className="preview-tags">{preview.class_names.map(name => <span key={name}>{name}</span>)}</div>
           <h3>Feature names ({preview.feature_names.length})</h3>
           <div className="preview-tags">{preview.feature_names.map((name, i) => <span key={i}>{name}</span>)}</div>
+          </CollapsibleSection>
         </>}
       </div>
     </dialog>

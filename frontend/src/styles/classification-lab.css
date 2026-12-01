@@ -15,3 +15,8 @@
 .cl-brush { display:grid; gap:12px; }
 .cl-k-select { display:grid; gap:6px; width:min(100%,240px); font-size:.85rem; }
 .cl-k-select select { color:inherit; background:Canvas; border:1px solid #94a3b888; border-radius:8px; padding:9px; font:inherit; }
+
+.cl-fields-details.cs-section { padding:0; }
+.cl-fields-details .cl-fields { margin-top:0; }
+.custom-lab > .cs-section > .cs-body > .classification-explorer { border:0; box-shadow:none; padding:0; }
+.cl-warning { color:#b45309; font-size:.85rem; font-weight:600; overflow-wrap:anywhere; }

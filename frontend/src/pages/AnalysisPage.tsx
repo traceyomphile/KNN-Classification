@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Activity, Database, Pencil, Target, TrendingUp, ChevronDown } from 'lucide-react'
+import { Activity, Database, Pencil, Target, TrendingUp } from 'lucide-react'
 
+import CollapsibleSection from '../components/common/CollapsibleSection'
 import DashboardShell from '../components/dashboard/DashboardShell'
 import type { DashboardView } from '../components/dashboard/DashboardShell'
 import DashboardHero from '../components/dashboard/DashboardHero'
@@ -21,22 +22,17 @@ import { analysisService } from '../services/analysisService'
 import type { DatasetName, RunConfig, ExplorationResponse } from '../types'
 
 function CompactAccuracyChart({ chart }: { chart: ReactNode }) {
-  const [expanded, setExpanded] = useState(false)
   return (
-    <details
-      className='dashboard-card ce-accuracy-toggle'
-      onToggle={e => setExpanded(e.currentTarget.open)}
-    >
-      <summary>
-        <TrendingUp size={21} />
-        K-value vs Accuracy
-        <ChevronDown
-          className='ce-chevron'
-          size={20}
-        />
-      </summary>
-      {expanded && <div className='ce-chart-content'>{chart}</div>}
-    </details>
+    <CollapsibleSection 
+      className="cs-accuracy" 
+      title={
+        <span className="cs-chart-title">
+          <TrendingUp size={18}/> K value vs accuracy
+        </span>
+      } 
+      description="Expand to compare evaluated K values" 
+      unmountWhenClosed>{chart}
+    </CollapsibleSection>
   )
 }
 
@@ -69,14 +65,21 @@ export default function AnalysisPage() {
   const [sampleIndex, setSampleIndex] = useState(0)
   const [guess, setGuess] = useState<number | null>(null)
   const [revealed, setRevealed] = useState(false)
-  const [labRevealed, setLabRevealed] = useState(false)
   const pendingRun = useRef<{ previous: typeof result} | null>(null)
 
   function chooseSample(index: number) {
     setSampleIndex(index)
     setGuess(null)
     setRevealed(false)
-    setLabRevealed(false)
+  }
+
+  function submitPrediction() {
+    const exploration = (result as ExplorationResponse | null)?.feature_exploration
+    const sample = exploration?.samples[sampleIndex]
+    if (!result || !sample || guess === null || !Number.isInteger(guess) ||
+        guess < 0 || guess >= result.dataset.classes.length ||
+        !result.visualisation.test_cases.some(test => test.id === sample.id)) return
+    setRevealed(true)
   }
 
   useEffect(() => { void loadDatasets() }, [loadDatasets])
@@ -138,6 +141,7 @@ export default function AnalysisPage() {
 
   function run() {
     if (isLoading) return
+    chooseSample(0)
     pendingRun.current = { previous: result}
     void execute(
       file
@@ -271,7 +275,7 @@ export default function AnalysisPage() {
               revealed={revealed}
               onSample={chooseSample}
               onGuess={setGuess}
-              onReveal={() => setRevealed(true)}
+              onReveal={submitPrediction}
             />
           }
         </div>
@@ -287,8 +291,10 @@ export default function AnalysisPage() {
               result={result as ExplorationResponse | null}
               sampleIndex={sampleIndex}
               onSample={chooseSample}
-              revealed={revealed || labRevealed}
-              onReveal={() => setLabRevealed(true)}
+              guess={guess}
+              onGuess={setGuess}
+              revealed={revealed}
+              onReveal={submitPrediction}
               onAnalysis={() => navigate('analysis')}
               onResults={() => navigate('results')}
             />
