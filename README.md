@@ -6,6 +6,7 @@ The application supports CSV and TSV uploads, train/test splitting, feature stan
 
 ## Demo
 
+https://github.com/user-attachments/assets/c2428806-3701-49cb-be53-0bd804f5612b
 
 
 ## Technologies
